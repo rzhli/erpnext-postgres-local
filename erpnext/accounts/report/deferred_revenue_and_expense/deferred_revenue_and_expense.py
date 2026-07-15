@@ -3,7 +3,8 @@
 
 import frappe
 from frappe import _, qb
-from frappe.query_builder import Column, functions
+from frappe.query_builder import functions
+from frappe.query_builder.custom import ConstantColumn
 from frappe.utils import add_days, date_diff, flt, get_first_day, get_last_day, getdate, rounded
 
 from erpnext.accounts.report.financial_statements import get_period_list
@@ -300,8 +301,7 @@ class Deferred_Revenue_and_Expense_Report:
 		Get all sales and purchase invoices which has deferred revenue/expense items
 		"""
 		gle = qb.DocType("GL Entry")
-		# column doesn't have an alias option
-		posted = Column("posted")
+		posted = ConstantColumn("posted").as_("posted")
 
 		if self.filters.type == "Revenue":
 			inv = qb.DocType("Sales Invoice")
@@ -354,7 +354,17 @@ class Deferred_Revenue_and_Expense_Report:
 					)
 				)
 			)
-			.groupby(inv.name, inv_item.name, gle.posting_date)
+			.groupby(
+				inv.name,
+				inv.posting_date,
+				inv_item.name,
+				inv_item.item_name,
+				inv_item.service_start_date,
+				inv_item.service_end_date,
+				inv_item.base_net_amount,
+				deferred_account_field,
+				gle.posting_date,
+			)
 			.orderby(gle.posting_date)
 		)
 		self.invoices = query.run(as_dict=True)
