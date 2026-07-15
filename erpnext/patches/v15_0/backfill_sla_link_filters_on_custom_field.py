@@ -8,10 +8,14 @@ def execute():
 			"fieldname": "service_level_agreement",
 			"fieldtype": "Link",
 			"options": "Service Level Agreement",
-			"link_filters": ("is", "not set"),
 		},
-		fields=["name", "dt"],
+		fields=["name", "dt", "link_filters"],
 	):
+		# Checking an empty JSON field in a query compares it with an empty string,
+		# which PostgreSQL does not support. Filter the small result set in Python.
+		if custom_field.link_filters:
+			continue
+
 		link_filters = frappe.as_json(
 			[["Service Level Agreement", "document_type", "=", custom_field.dt]], indent=None
 		)
