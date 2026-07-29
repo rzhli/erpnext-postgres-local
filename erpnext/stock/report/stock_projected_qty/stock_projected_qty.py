@@ -84,6 +84,7 @@ def execute(filters=None):
 				bin.reserved_qty_for_production_plan,
 				bin.reserved_qty_for_sub_contract,
 				reserved_qty_for_pos,
+				bin.reserved_stock,
 				bin.projected_qty,
 				re_order_level,
 				re_order_qty,
@@ -201,6 +202,13 @@ def get_columns():
 			"convertible": "qty",
 		},
 		{
+			"label": _("Reserved Stock"),
+			"fieldname": "reserved_stock",
+			"fieldtype": "Float",
+			"width": 100,
+			"convertible": "qty",
+		},
+		{
 			"label": _("Projected Qty"),
 			"fieldname": "projected_qty",
 			"fieldtype": "Float",
@@ -246,6 +254,7 @@ def get_bin_list(filters):
 			bin.reserved_qty_for_production,
 			bin.reserved_qty_for_sub_contract,
 			bin.reserved_qty_for_production_plan,
+			bin.reserved_stock,
 			bin.projected_qty,
 		)
 		.orderby(bin.item_code, bin.warehouse)
@@ -291,7 +300,7 @@ def get_item_map(item_code, include_uom):
 			& (
 				(item.end_of_life > today())
 				| (item.end_of_life.isnull())
-				| (item.end_of_life == "0000-00-00")
+				| (item.end_of_life < "1900-01-01")
 			)
 			& (ExistsCriterion(frappe.qb.from_(bin).select(bin.name).where(bin.item_code == item.name)))
 		)
