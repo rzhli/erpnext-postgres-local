@@ -7,6 +7,7 @@ from frappe import _
 from frappe.utils import add_to_date, cint, flt, get_datetime, get_table_name, getdate
 from pypika import functions as fn
 
+from erpnext.accounts.report.utils import validate_mandatory_date_range
 from erpnext.deprecation_dumpster import deprecated
 from erpnext.stock.doctype.stock_closing_entry.stock_closing_entry import StockClosing
 from erpnext.stock.doctype.warehouse.warehouse import apply_warehouse_filter
@@ -30,8 +31,7 @@ def execute(filters=None):
 			_("Please select either the Item or Warehouse or Warehouse Type filter to generate the report.")
 		)
 
-	if filters.from_date > filters.to_date:
-		frappe.throw(_("From Date must be before To Date"))
+	validate_mandatory_date_range(filters)
 
 	float_precision = cint(frappe.db.get_default("float_precision")) or 3
 
@@ -147,7 +147,7 @@ def get_stock_ledger_entries_for_batch_no(filters):
 			& (sle.batch_no != "")
 			& (sle.posting_datetime < posting_datetime)
 		)
-		.groupby(sle.voucher_no, sle.batch_no, sle.item_code, sle.warehouse, sle.posting_date)
+		.groupby(sle.voucher_no, sle.batch_no, sle.item_code, sle.warehouse)
 	)
 
 	query = apply_warehouse_filter(query, sle, filters)
@@ -195,14 +195,7 @@ def get_stock_ledger_entries_for_batch_bundle(filters):
 			& (sle.has_batch_no == 1)
 			& (sle.posting_datetime <= to_date)
 		)
-		.groupby(
-			sle.voucher_no,
-			batch_package.batch_no,
-			batch_package.warehouse,
-			sle.item_code,
-			sle.warehouse,
-			sle.posting_date,
-		)
+		.groupby(sle.voucher_no, batch_package.batch_no, batch_package.warehouse)
 	)
 
 	query = apply_warehouse_filter(query, sle, filters)
