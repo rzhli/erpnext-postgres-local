@@ -8,9 +8,9 @@ import frappe
 from frappe import _, bold
 from frappe.model.document import Document
 from frappe.model.naming import NamingSeries
-from frappe.query_builder.functions import Count, UnixTimestamp
+from frappe.query_builder import Interval
+from frappe.query_builder.functions import Count, CurDate, UnixTimestamp
 from frappe.utils import (
-	add_years,
 	cint,
 	cstr,
 	flt,
@@ -1240,13 +1240,12 @@ def get_timeline_data(doctype: str, name: str) -> dict[int, int]:
 	"""get timeline data based on Stock Ledger Entry. This is displayed as heatmap on the item page."""
 
 	sle = frappe.qb.DocType("Stock Ledger Entry")
-	one_year_ago = add_years(getdate(), -1)
 
 	return dict(
 		frappe.qb.from_(sle)
 		.select(UnixTimestamp(sle.posting_date), Count("*"))
 		.where(sle.item_code == name)
-		.where(sle.posting_date > one_year_ago)
+		.where(sle.posting_date > CurDate() - Interval(years=1))
 		.groupby(sle.posting_date)
 		.run()
 	)

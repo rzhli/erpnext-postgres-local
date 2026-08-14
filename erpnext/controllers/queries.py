@@ -186,12 +186,6 @@ def item_query(doctype, txt, searchfield, start, page_len, filters, as_dict=Fals
 	# Get searchfields from meta and use in Item Link field query
 	meta = frappe.get_meta(doctype, cached=True)
 	searchfields = meta.get_search_fields()
-	if frappe.db.db_type == "postgres":
-		item_table = '"tabItem"'
-		item_barcode_table = '"tabItem Barcode"'
-	else:
-		item_table = "tabItem"
-		item_barcode_table = "`tabItem Barcode`"
 
 	columns = ""
 	extra_searchfields = [field for field in searchfields if field not in ["name", "description"]]
@@ -200,10 +194,8 @@ def item_query(doctype, txt, searchfield, start, page_len, filters, as_dict=Fals
 		columns += ", " + ", ".join(extra_searchfields)
 
 	if "description" in searchfields:
-		columns += """, case when length({item_table}.description) > 40 then \
-			concat(substr({item_table}.description, 1, 40), '...') else description end as description""".format(
-			item_table=item_table
-		)
+		columns += """, if(length(tabItem.description) > 40, \
+			concat(substr(tabItem.description, 1, 40), "..."), description) as description"""
 
 	searchfields = searchfields + [
 		field
@@ -270,39 +262,26 @@ def item_query(doctype, txt, searchfield, start, page_len, filters, as_dict=Fals
 	description_cond = ""
 	if frappe.db.estimate_count(doctype) < 50000:
 		# scan description only if items are less than 50000
-		description_cond = f"or {item_table}.description LIKE %(txt)s"
-
-	if frappe.db.db_type == "postgres":
-		end_of_life_cond = (
-			f"({item_table}.end_of_life > %(today)s or {item_table}.end_of_life is null)"
-		)
-	else:
-		end_of_life_cond = (
-			f"({item_table}.end_of_life > %(today)s "
-			f"or ifnull({item_table}.end_of_life, '0000-00-00')='0000-00-00')"
-		)
+		description_cond = "or tabItem.description LIKE %(txt)s"
 
 	return frappe.db.sql(
 		"""select
-			{item_table}.name {columns}
-		from {item_table}
-		where {item_table}.docstatus < 2
-			and {item_table}.disabled=0
-			and {item_table}.has_variants=0
-			and {end_of_life_cond}
-			and ({scond} or {item_table}.item_code IN (select parent from {item_barcode_table} where barcode LIKE %(txt)s)
+			tabItem.name {columns}
+		from tabItem
+		where tabItem.docstatus < 2
+			and tabItem.disabled=0
+			and tabItem.has_variants=0
+			and (tabItem.end_of_life > %(today)s or ifnull(tabItem.end_of_life, '0000-00-00')='0000-00-00')
+			and ({scond} or tabItem.item_code IN (select parent from `tabItem Barcode` where barcode LIKE %(txt)s)
 				{description_cond})
 			{fcond} {mcond}
 		order by
-			(case when locate(%(_txt)s, name) > 0 then locate(%(_txt)s, name) else 99999 end),
-			(case when locate(%(_txt)s, item_name) > 0 then locate(%(_txt)s, item_name) else 99999 end),
+			if(locate(%(_txt)s, name), locate(%(_txt)s, name), 99999),
+			if(locate(%(_txt)s, item_name), locate(%(_txt)s, item_name), 99999),
 			idx desc,
 			name, item_name
-		limit %(page_len)s offset %(start)s """.format(
-			item_table=item_table,
-			item_barcode_table=item_barcode_table,
+		limit %(start)s, %(page_len)s """.format(
 			columns=columns,
-			end_of_life_cond=end_of_life_cond,
 			scond=searchfields,
 			fcond=get_filters_cond(doctype, filters, conditions).replace("%", "%%"),
 			mcond=get_match_cond(doctype).replace("%", "%%"),
