@@ -3,7 +3,7 @@
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Floor, IfNull, Sum
+from frappe.query_builder.functions import Floor, IfNull, Max, Min, Sum
 from frappe.utils import flt, fmt_money
 from frappe.utils.data import comma_and
 from pypika.terms import ExistsCriterion
@@ -202,14 +202,17 @@ def get_bom_data(filters):
 		.on(bom_item.item_code == bin.item_code)
 		.select(
 			bom_item.item_code,
-			bom_item.description,
-			bom_item.parent.as_("from_bom_no"),
+			# PostgreSQL rejects bare columns alongside an aggregate. Wrapping them keeps one
+			# row per item_code; adding them to GROUP BY instead would split rows that differ
+			# only by idx/description and change the summed quantities.
+			Min(bom_item.description).as_("description"),
+			Min(bom_item.parent).as_("from_bom_no"),
 			Sum(bom_item.qty_consumed_per_unit).as_("qty_per_unit"),
 			IfNull(Sum(bin.actual_qty), 0).as_("actual_qty"),
 		)
 		.where((bom_item.parent == filters.get("bom")) & (bom_item.parenttype == "BOM"))
 		.groupby(bom_item.item_code)
-		.orderby(bom_item.idx)
+		.orderby(Min(bom_item.idx))
 	)
 
 	if filters.get("warehouse"):
@@ -233,7 +236,11 @@ def get_bom_data(filters):
 			query = query.where(bin.warehouse == filters.get("warehouse"))
 
 	if bom_item_table == "BOM Item":
-		query = query.select(bom_item.bom_no, bom_item.is_phantom_item)
+		query = query.select(
+			Min(bom_item.bom_no).as_("bom_no"),
+			# treat the item as phantom if any of its rows is
+			Max(bom_item.is_phantom_item).as_("is_phantom_item"),
+		)
 
 	data = query.run(as_dict=True)
 	return explode_phantom_boms(data, filters) if bom_item_table == "BOM Item" else data
@@ -312,15 +319,18 @@ def get_producible_fg_items(filters):
 		.on(BOM_ITEM.item_code == bin_subquery.item_code)
 		.select(
 			BOM_ITEM.item_code,
-			BOM_ITEM.description,
-			BOM_ITEM.parent.as_("from_bom_no"),
-			(BOM_ITEM.stock_qty / BOM.quantity).as_("qty_per_unit"),
-			IfNull(bin_subquery.actual_qty, 0).as_("available_qty"),
-			Floor(bin_subquery.actual_qty / ((Sum(BOM_ITEM.stock_qty)) / BOM.quantity)),
+			# See get_bom_data: PostgreSQL needs every non-grouped column aggregated. stock_qty
+			# is summed so qty_per_unit stays consistent with the producible count, which
+			# already sums it.
+			Min(BOM_ITEM.description).as_("description"),
+			Min(BOM_ITEM.parent).as_("from_bom_no"),
+			(Sum(BOM_ITEM.stock_qty) / Min(BOM.quantity)).as_("qty_per_unit"),
+			IfNull(Min(bin_subquery.actual_qty), 0).as_("available_qty"),
+			Floor(Min(bin_subquery.actual_qty) / ((Sum(BOM_ITEM.stock_qty)) / Min(BOM.quantity))),
 		)
 		.where((BOM_ITEM.parent == filters.get("bom")) & (BOM_ITEM.parenttype == "BOM"))
 		.groupby(BOM_ITEM.item_code)
-		.orderby(BOM_ITEM.idx)
+		.orderby(Min(BOM_ITEM.idx))
 	)
 
 	return query.run(as_list=True)
