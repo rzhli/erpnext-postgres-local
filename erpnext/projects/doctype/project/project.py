@@ -414,14 +414,17 @@ def get_timeline_data(doctype: str, name: str) -> dict[int, int]:
 
 	timesheet_detail = frappe.qb.DocType("Timesheet Detail")
 	one_year_ago = add_years(today(), -1)
+	# group by the same expression that is selected: PostgreSQL rejects
+	# "SELECT EXTRACT(epoch FROM from_time) ... GROUP BY CAST(from_time AS DATE)"
+	from_time_day = UnixTimestamp(Date(timesheet_detail.from_time))
 
 	return dict(
 		frappe.qb.from_(timesheet_detail)
-		.select(UnixTimestamp(timesheet_detail.from_time), Count("*"))
+		.select(from_time_day, Count("*"))
 		.where(timesheet_detail.project == name)
 		.where(timesheet_detail.from_time > one_year_ago)
 		.where(timesheet_detail.docstatus < 2)
-		.groupby(Date(timesheet_detail.from_time))
+		.groupby(from_time_day)
 		.run()
 	)
 
