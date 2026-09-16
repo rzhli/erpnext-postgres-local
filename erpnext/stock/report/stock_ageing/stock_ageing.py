@@ -308,15 +308,20 @@ class FIFOSlots:
 		self.prepare_stock_reco_voucher_wise_count()
 		self.float_precision = get_float_precision()
 
+		stream_query = None
 		if stock_ledger_entries is None:
 			# streaming path: nested queries invalidate the streaming cursor below,
 			# so batchwise valuation flags and item valuation methods must be resolved beforehand
 			self._prefetch_batchwise_valuations()
 			self._prefetch_valuation_methods()
+			# PostgreSQL: the warehouse/type filters below also run nested queries, so the statement
+			# must be built before the unbuffered (named) cursor is opened; a named cursor can only
+			# be executed once.
+			stream_query = self._build_stock_ledger_entries_query()
 
 		with frappe.db.unbuffered_cursor():
 			if stock_ledger_entries is None:
-				stock_ledger_entries = self._get_stock_ledger_entries()
+				stock_ledger_entries = stream_query.run(as_dict=True, as_iterator=True)
 
 			for row in stock_ledger_entries:
 				self._process_stock_ledger_entry(row, bundle_wise_serial_nos, bundle_wise_batch_nos)
@@ -1017,6 +1022,9 @@ class FIFOSlots:
 		return item_aggregated_data
 
 	def _get_stock_ledger_entries(self) -> Iterator[dict]:
+		return self._build_stock_ledger_entries_query().run(as_dict=True, as_iterator=True)
+
+	def _build_stock_ledger_entries_query(self):
 		sle = frappe.qb.DocType("Stock Ledger Entry")
 		item = self._get_item_query()  # used as derived table in sle query
 		to_date = get_datetime(self.filters.get("to_date") + " 23:59:59")
@@ -1068,7 +1076,7 @@ class FIFOSlots:
 
 		sle_query = sle_query.orderby(sle.posting_datetime, sle.creation)
 
-		return sle_query.run(as_dict=True, as_iterator=True)
+		return sle_query
 
 	def _get_bundle_wise_serial_nos(self) -> dict:
 		bundle = frappe.qb.DocType("Serial and Batch Bundle")
