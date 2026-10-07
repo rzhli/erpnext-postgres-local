@@ -354,17 +354,7 @@ class Deferred_Revenue_and_Expense_Report:
 					)
 				)
 			)
-			.groupby(
-				inv.name,
-				inv.posting_date,
-				inv_item.name,
-				inv_item.item_name,
-				inv_item.service_start_date,
-				inv_item.service_end_date,
-				inv_item.base_net_amount,
-				deferred_account_field,
-				gle.posting_date,
-			)
+			.groupby(inv.name, inv_item.name, gle.posting_date)
 			.orderby(gle.posting_date)
 		)
 		self.invoices = query.run(as_dict=True)
