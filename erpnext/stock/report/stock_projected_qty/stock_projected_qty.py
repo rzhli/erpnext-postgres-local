@@ -292,9 +292,6 @@ def get_item_map(item_code, include_uom):
 	item = frappe.qb.DocType("Item")
 
 	end_of_life_condition = (item.end_of_life > today()) | item.end_of_life.isnull()
-	if frappe.db.db_type == "mariadb":
-		# Legacy zero dates are valid only on MariaDB; PostgreSQL rejects the literal.
-		end_of_life_condition |= item.end_of_life == "0000-00-00"
 
 	query = (
 		frappe.qb.from_(item)
