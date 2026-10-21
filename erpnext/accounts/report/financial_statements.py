@@ -725,28 +725,15 @@ def get_accounting_entries(
 	ignore_is_opening = frappe.get_single_value("Accounts Settings", "ignore_is_opening_check_for_reporting")
 
 	if doctype == "GL Entry":
-		if group_by_account:
-			query = query.select(
-				Max(gl_entry.posting_date).as_("posting_date"),
-				Max(gl_entry.is_opening).as_("is_opening"),
-				Max(gl_entry.fiscal_year).as_("fiscal_year"),
-			)
-		else:
-			query = query.select(gl_entry.posting_date, gl_entry.is_opening, gl_entry.fiscal_year)
-
+		query = query.select(gl_entry.posting_date, gl_entry.is_opening, gl_entry.fiscal_year)
 		query = query.where(gl_entry.is_cancelled == 0)
 		query = query.where(gl_entry.posting_date <= to_date)
-		if frappe.db.db_type != "postgres":
-			query = query.force_index("posting_date_company_index")
+		query = query.force_index("posting_date_company_index")
 
 		if ignore_opening_entries and not ignore_is_opening:
 			query = query.where(gl_entry.is_opening == "No")
 	else:
-		if group_by_account:
-			query = query.select(Max(gl_entry.closing_date).as_("posting_date"))
-		else:
-			query = query.select(gl_entry.closing_date.as_("posting_date"))
-
+		query = query.select(gl_entry.closing_date.as_("posting_date"))
 		query = query.where(gl_entry.period_closing_voucher == period_closing_voucher)
 
 	query = apply_additional_conditions(doctype, query, from_date, ignore_closing_entries, filters)
@@ -756,7 +743,7 @@ def get_accounting_entries(
 		query = query.where(ExistsCriterion(account_filter_query))
 
 	if group_by_account:
-		query = query.groupby(gl_entry.account).groupby(gl_entry.account_currency)
+		query = query.groupby("account")
 
 	from frappe.desk.reportview import build_match_conditions
 

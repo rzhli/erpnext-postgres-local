@@ -248,7 +248,6 @@ def get_opening_balance(
 		)
 		.where((closing_balance.company == filters.company) & (closing_balance.account.isin(accounts)))
 		.groupby(closing_balance.account)
-		.groupby(closing_balance.account_currency)
 	)
 
 	if not ignore_reporting_currency:
