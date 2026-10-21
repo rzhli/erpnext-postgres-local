@@ -13,6 +13,10 @@ def execute(filters=None):
 	elif filters.get("from_date") or filters.get("to_date"):
 		filters["from_time"] = "00:00:00"
 		filters["to_time"] = "24:00:00"
+		if filters.get("from_date"):
+			filters["from_datetime"] = f"{filters['from_date']} {filters['from_time']}"
+		if filters.get("to_date"):
+			filters["to_datetime"] = f"{filters['to_date']} {filters['to_time']}"
 
 	columns = get_column()
 	conditions = get_conditions(filters)
@@ -54,9 +58,9 @@ def get_data(conditions, filters):
 def get_conditions(filters):
 	conditions = "`tabTimesheet`.docstatus = 1"
 	if filters.get("from_date"):
-		conditions += " and `tabTimesheet Detail`.from_time >= timestamp(%(from_date)s, %(from_time)s)"
+		conditions += " and `tabTimesheet Detail`.from_time >= %(from_datetime)s"
 	if filters.get("to_date"):
-		conditions += " and `tabTimesheet Detail`.from_time < timestamp(%(to_date)s, %(to_time)s)"
+		conditions += " and `tabTimesheet Detail`.from_time < %(to_datetime)s"
 
 	match_conditions = build_match_conditions("Timesheet")
 	if match_conditions:
