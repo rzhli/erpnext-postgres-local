@@ -919,7 +919,7 @@ def update_company_current_month_sales(company):
 	"""Update Company's Total Monthly Sales.
 
 	Postgres compatibility:
-	- Avoid MariaDB-only DATE_FORMAT().
+	- Avoid database-specific date formatting.
 	- Use a date range for the current month instead (portable + index-friendly).
 	"""
 

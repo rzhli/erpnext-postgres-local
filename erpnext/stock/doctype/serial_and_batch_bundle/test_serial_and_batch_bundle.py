@@ -2284,7 +2284,7 @@ class TestSerialandBatchBundle(ERPNextTestSuite):
 
 		# Sum(qty) is selected with bare batch_no/warehouse; without a GROUP BY this
 		# raises a GroupingError on Postgres (and collapses to one arbitrary row on
-		# MariaDB). It must run and return a per-(batch, warehouse) mapping on both.
+		# It must run and return a per-(batch, warehouse) mapping.
 		result = get_picked_batches(frappe._dict())
 		self.assertIsInstance(result, dict)
 

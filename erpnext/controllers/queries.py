@@ -391,7 +391,7 @@ def get_project_name(
 		.where(proj.name.isin(permitted))
 	)
 
-	# CASE, not IF(): IF() is MariaDB-only and is emitted verbatim, so it fails on postgres.
+	# Use CASE so the expression is supported by PostgreSQL.
 	q = q.orderby(
 		Case().when(Locate(txt, proj.project_name) > 0, Locate(txt, proj.project_name)).else_(99999)
 	)

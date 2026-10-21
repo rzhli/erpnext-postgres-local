@@ -22,7 +22,7 @@ def get_report_totals(filters):
 
 class TestSalesOrderTrends(ERPNextTestSuite):
 	def test_report_executes_with_group_by(self):
-		# trends.get_data builds per-period SUM(CASE ...) aggregates (converted from MySQL SUM(IF)),
+		# trends.get_data builds per-period SUM(CASE ...) aggregates,
 		# groups by the based-on KEY only (non-key descriptive columns like item_name/territory are
 		# MAX()-aggregated so the report stays one row per key on both engines), and uses a based_on_key
 		# for the group-by detail subqueries. Setting group_by exercises that full path on both engines.
@@ -46,8 +46,8 @@ class TestSalesOrderTrends(ERPNextTestSuite):
 		"""territory and customer_name must be the Customer master's, not one order's snapshot.
 
 		Both are stored per transaction and editable, so historical orders can hold different values
-		for one customer. Aggregating them with Max() is a text sort, and MariaDB (case-folding) and
-		PostgreSQL (byte order) resolve it differently, so the two engines could label the same row
+		for one customer. Aggregating them with Max() is a text sort with engine-dependent collation,
+		so the same row could get different labels
 		differently. The master's values are functionally dependent on the grouped customer, so they
 		are the same on both engines by construction.
 		"""
@@ -75,7 +75,7 @@ class TestSalesOrderTrends(ERPNextTestSuite):
 	def test_customer_with_divergent_stored_territory_stays_one_row(self):
 		# territory (and customer_name) are stored per-transaction fields; historical sales docs can hold a
 		# different value for the same customer. The report reads both from the Customer master, so it stays
-		# one row per customer on both MariaDB and Postgres. Grouping by the stored territory would split
+		# one row per customer. Grouping by the stored territory would split
 		# the customer into two rows.
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 		from erpnext.selling.report.sales_order_trends.sales_order_trends import execute

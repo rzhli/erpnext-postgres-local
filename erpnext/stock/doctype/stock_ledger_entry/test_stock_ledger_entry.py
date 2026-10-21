@@ -1931,7 +1931,7 @@ class TestStockLedgerEntry(ERPNextTestSuite, StockTestMixin):
 			}
 		)
 		self.assertTrue(future_sle_exists(args, for_update=True))
-		if frappe.db.db_type == "mariadb":
+		if frappe.db.db_type == "postgres":
 			self.assertIn("for update", frappe.db.last_query.lower())
 
 	def test_repost_keeps_the_fifo_lot_of_a_serial_finished_good(self):

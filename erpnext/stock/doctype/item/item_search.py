@@ -106,7 +106,7 @@ class ItemSearch(SQLiteSearch):
 	def _process_content(self, content):
 		"""Store values verbatim.
 
-		item_query rechecks every candidate with LIKE against the column in MariaDB, so the
+		item_query rechecks every candidate with LIKE against the column, so the
 		indexed text has to be what that column holds. The framework's cleaning collapses
 		whitespace and replaces a URL with "[link]", which would lose those rows.
 		"""
