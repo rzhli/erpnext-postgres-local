@@ -124,9 +124,6 @@ class DeprecatedSerialNoValuation:
 			.limit(1)
 		)
 
-		if frappe.db.db_type == "mariadb":
-			query = query.force_index("item_code_warehouse_posting_datetime_creation_index")
-
 		return query.run(as_dict=1)
 
 
