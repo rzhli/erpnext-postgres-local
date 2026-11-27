@@ -10,10 +10,11 @@ from frappe import _, qb
 from frappe.desk.reportview import get_match_cond
 from frappe.email.email_body import get_message_id
 from frappe.model.document import Document
-from frappe.query_builder import Case, Interval
-from frappe.query_builder.functions import Count, CurDate, Date, Sum, UnixTimestamp
+from frappe.query_builder import Case
+from frappe.query_builder.functions import Count, Date, Sum, UnixTimestamp
 from frappe.utils import (
 	add_days,
+	add_years,
 	create_batch,
 	flt,
 	get_datetime,
@@ -435,14 +436,18 @@ def get_timeline_data(doctype: str, name: str) -> dict[int, int]:
 	"""Return timeline for attendance"""
 
 	timesheet_detail = frappe.qb.DocType("Timesheet Detail")
+	one_year_ago = add_years(today(), -1)
+	# group by the same expression that is selected: PostgreSQL rejects
+	# "SELECT EXTRACT(epoch FROM from_time) ... GROUP BY CAST(from_time AS DATE)"
+	from_time_day = UnixTimestamp(Date(timesheet_detail.from_time))
 
 	return dict(
 		frappe.qb.from_(timesheet_detail)
-		.select(UnixTimestamp(timesheet_detail.from_time), Count("*"))
+		.select(from_time_day, Count("*"))
 		.where(timesheet_detail.project == name)
-		.where(timesheet_detail.from_time > CurDate() - Interval(years=1))
+		.where(timesheet_detail.from_time > one_year_ago)
 		.where(timesheet_detail.docstatus < 2)
-		.groupby(Date(timesheet_detail.from_time))
+		.groupby(from_time_day)
 		.run()
 	)
 

@@ -5,7 +5,7 @@ import math
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import IfNull, Max, Sum
+from frappe.query_builder.functions import IfNull, Max, Min, Sum
 from frappe.utils import flt, fmt_money
 from frappe.utils.data import comma_and
 from pypika.terms import ExistsCriterion
@@ -251,18 +251,25 @@ def get_bom_data(filters):
 		.on(bom_item.item_code == stock_qty.item_code)
 		.select(
 			bom_item.item_code,
-			bom_item.description,
-			bom_item.parent.as_("from_bom_no"),
+			# PostgreSQL rejects bare columns alongside an aggregate. Wrapping them keeps one
+			# row per item_code; adding them to GROUP BY instead would split rows that differ
+			# only by idx/description and change the summed quantities.
+			Min(bom_item.description).as_("description"),
+			Min(bom_item.parent).as_("from_bom_no"),
 			Sum(bom_item.stock_qty).as_("bom_stock_qty"),
 			IfNull(Max(stock_qty.actual_qty), 0).as_("actual_qty"),
 		)
 		.where((bom_item.parent == filters.get("bom")) & (bom_item.parenttype == "BOM"))
 		.groupby(bom_item.item_code)
-		.orderby(bom_item.idx)
+		.orderby(Min(bom_item.idx))
 	)
 
 	if bom_item_table == "BOM Item":
-		query = query.select(bom_item.bom_no, bom_item.is_phantom_item)
+		query = query.select(
+			Min(bom_item.bom_no).as_("bom_no"),
+			# treat the item as phantom if any of its rows is
+			Max(bom_item.is_phantom_item).as_("is_phantom_item"),
+		)
 
 	data = query.run(as_dict=True)
 	bom_quantity = flt(frappe.db.get_value("BOM", filters.get("bom"), "quantity")) or 1.0
