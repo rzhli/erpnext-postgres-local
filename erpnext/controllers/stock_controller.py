@@ -3173,7 +3173,7 @@ def future_sle_exists(args, sl_entries=None, for_update=False):
 	# A locking read sees the latest committed rows and waits on uncommitted ones. Only the final
 	# repost decision asks for it: by then this voucher already holds these ranges, whereas an
 	# upfront lock over every item-warehouse pair deadlocks with concurrent submits.
-	if for_update:
+	if for_update and frappe.db.db_type == "mariadb":
 		query = query.for_update()
 
 	data = query.run(as_dict=1)
