@@ -14,7 +14,7 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.permissions import get_allowed_docs_for_doctype
 from frappe.query_builder import DocType
-from frappe.query_builder.functions import Coalesce, IfNull, Max, NullIf, Sum
+from frappe.query_builder.functions import Coalesce, IfNull, Max, Min, NullIf, Sum
 from frappe.utils import (
 	cint,
 	comma_or,
@@ -4695,9 +4695,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 			.select(
 				Sum(job_card_secondary_item.stock_qty).as_("stock_qty"),
 				job_card_secondary_item.item_code,
-				job_card_secondary_item.item_name,
-				job_card_secondary_item.description,
-				job_card_secondary_item.stock_uom,
+				Max(job_card_secondary_item.item_name).as_("item_name"),
+				Max(job_card_secondary_item.description).as_("description"),
+				Max(job_card_secondary_item.stock_uom).as_("stock_uom"),
 				job_card_secondary_item.secondary_item_type,
 				job_card_secondary_item.bom_secondary_item,
 			)
@@ -4713,7 +4713,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 				job_card_secondary_item.secondary_item_type,
 				job_card_secondary_item.bom_secondary_item,
 			)
-			.orderby(job_card_secondary_item.idx)
+			.orderby(Min(job_card_secondary_item.idx))
 		)
 
 		if self.job_card:
