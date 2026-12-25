@@ -266,8 +266,8 @@ def item_query(
 		columns += ", " + ", ".join(extra_searchfields)
 
 	if "description" in searchfields:
-		columns += """, case when length(`tabItem`.description) > 40 then \
-			concat(substr(`tabItem`.description, 1, 40), '...') else description end as description"""
+		columns += """, if(length(tabItem.description) > 40, \
+			concat(substr(tabItem.description, 1, 40), "..."), description) as description"""
 
 	searchfields = searchfields + [
 		field
@@ -307,7 +307,7 @@ def item_query(
 	description_cond = ""
 	if frappe.db.estimate_count(doctype) < 50000:
 		# scan description only if items are less than 50000
-		description_cond = "or `tabItem`.description LIKE %(txt)s"
+		description_cond = "or tabItem.description LIKE %(txt)s"
 		searched_fields.append("description")
 
 	candidate_cond = ""
@@ -316,26 +316,26 @@ def item_query(
 		if not candidates:
 			return [] if as_dict else ()
 
-		candidate_cond = "and `tabItem`.name in %(candidates)s"
+		candidate_cond = "and tabItem.name in %(candidates)s"
 
 	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 	return frappe.db.sql(
 		"""select
-			`tabItem`.name {columns}
-		from `tabItem`
-		where `tabItem`.docstatus < 2
-			and `tabItem`.disabled=0
-			and `tabItem`.has_variants=0
-			and (`tabItem`.end_of_life > %(today)s or `tabItem`.end_of_life is null)
-			and ({scond} or `tabItem`.item_code IN (select parent from `tabItem Barcode` where barcode LIKE %(txt)s)
+			tabItem.name {columns}
+		from tabItem
+		where tabItem.docstatus < 2
+			and tabItem.disabled=0
+			and tabItem.has_variants=0
+			and (tabItem.end_of_life > %(today)s or ifnull(tabItem.end_of_life, '0000-00-00')='0000-00-00')
+			and ({scond} or tabItem.item_code IN (select parent from `tabItem Barcode` where barcode LIKE %(txt)s)
 				{description_cond})
 			{fcond} {mcond} {candidate_cond} {allowed_items_cond} {company_cond}
 		order by
-			(case when locate(%(_txt)s, name) > 0 then locate(%(_txt)s, name) else 99999 end),
-			(case when locate(%(_txt)s, item_name) > 0 then locate(%(_txt)s, item_name) else 99999 end),
+			if(locate(%(_txt)s, name), locate(%(_txt)s, name), 99999),
+			if(locate(%(_txt)s, item_name), locate(%(_txt)s, item_name), 99999),
 			idx desc,
 			name, item_name
-		limit %(page_len)s offset %(start)s """.format(
+		limit %(start)s, %(page_len)s """.format(
 			columns=columns,
 			scond=searchfields,
 			fcond=get_filters_cond(doctype, filters, conditions).replace("%", "%%"),
@@ -366,7 +366,7 @@ def get_allowed_items_cond(party_type, party):
 
 	item = frappe.qb.DocType("Item")
 	allowed_items = frappe.qb.from_(item).select(item.name).where(allowed_items_condition)
-	return f"and `tabItem`.name in ({allowed_items})"
+	return f"and tabItem.name in ({allowed_items})"
 
 
 @frappe.whitelist()
@@ -484,7 +484,7 @@ def get_project_name(
 		.where(proj.name.isin(permitted))
 	)
 
-	# Use CASE so the expression is supported by PostgreSQL.
+	# CASE, not IF(): IF() is MariaDB-only and is emitted verbatim, so it fails on postgres.
 	q = q.orderby(
 		Case().when(Locate(txt, proj.project_name) > 0, Locate(txt, proj.project_name)).else_(99999)
 	)
@@ -629,9 +629,7 @@ def get_batches_from_stock_ledger_entries(searchfields, txt, filters, start=0, p
 			& (batch_table.disabled == 0)
 			& (stock_ledger_entry.batch_no.isnotnull())
 		)
-		# batch_table.name equals the grouped batch_no; grouping by the Batch primary key lets
-		# PostgreSQL accept the Batch columns selected below without splitting rows.
-		.groupby(stock_ledger_entry.batch_no, stock_ledger_entry.warehouse, batch_table.name)
+		.groupby(stock_ledger_entry.batch_no, stock_ledger_entry.warehouse)
 		.having(Sum(stock_ledger_entry.actual_qty) != 0)
 		.offset(start)
 		.limit(page_len)
@@ -693,8 +691,7 @@ def get_batches_from_serial_and_batch_bundle(searchfields, txt, filters, start=0
 			& (batch_table.disabled == 0)
 			& (stock_ledger_entry.serial_and_batch_bundle.isnotnull())
 		)
-		# Same as above: group by the Batch primary key for the Batch columns selected below.
-		.groupby(bundle.batch_no, bundle.warehouse, batch_table.name)
+		.groupby(bundle.batch_no, bundle.warehouse)
 		.having(Sum(bundle.qty) != 0)
 		.offset(start)
 		.limit(page_len)

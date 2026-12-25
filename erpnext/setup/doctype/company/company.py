@@ -13,11 +13,9 @@ from frappe.custom.doctype.property_setter.property_setter import make_property_
 from frappe.desk.page.setup_wizard.setup_wizard import make_records
 from frappe.utils import (
 	add_months,
-	add_years,
 	cint,
 	formatdate,
 	get_first_day,
-	getdate,
 	get_last_day,
 	get_link_to_form,
 	get_timestamp,
@@ -983,7 +981,7 @@ def update_company_current_month_sales(company):
 	"""Update Company's Total Monthly Sales.
 
 	Postgres compatibility:
-	- Avoid database-specific date formatting.
+	- Avoid MariaDB-only DATE_FORMAT().
 	- Use a date range for the current month instead (portable + index-friendly).
 	"""
 
@@ -1097,12 +1095,6 @@ def add_node():
 def get_all_transactions_annual_history(company):
 	out = {}
 
-	# PostgreSQL: every UNION ALL branch must return the same column type, and the tabIssue /
-	# tabProject branches read `creation` (datetime) while the others read a date field, so the
-	# datetime side is cast to date. Casting also makes the daily buckets consistent: previously
-	# a datetime value grouped one row per timestamp.
-	# The "one year ago" bound is computed in Python because date_sub(curdate(), INTERVAL 1 YEAR)
-	# is MariaDB-only syntax and PostgreSQL fails to parse it.
 	items = frappe.db.sql(
 		"""
 		select transaction_date, count(*) as count
@@ -1128,27 +1120,24 @@ def get_all_transactions_annual_history(company):
 
 			UNION ALL
 
-			select name, cast(creation as date) as transaction_date, company
+			select name, creation as transaction_date, company
 			from `tabIssue`
 
 			UNION ALL
 
-			select name, cast(creation as date) as transaction_date, company
+			select name, creation as transaction_date, company
 			from `tabProject`
 		) t
 
 		where
-			company=%(company)s
+			company=%s
 			and
-			transaction_date > %(one_year_ago)s
+			transaction_date > date_sub(curdate(), interval 1 year)
 
 		group by
 			transaction_date
 			""",
-		{
-			"company": company,
-			"one_year_ago": add_years(getdate(), -1),
-		},
+		(company),
 		as_dict=True,
 	)
 

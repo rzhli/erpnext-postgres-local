@@ -354,23 +354,16 @@ class FIFOSlots:
 		self.subcontracting_returns = self._get_subcontracting_returns()
 		self.float_precision = get_float_precision()
 
-		stream_query = None
 		if stock_ledger_entries is None:
 			self._load_closing_balance()
 			# streaming path: nested queries invalidate the streaming cursor below,
 			# so batchwise valuation flags and item valuation methods must be resolved beforehand
 			self._prefetch_batchwise_valuations()
 			self._prefetch_valuation_methods()
-			# PostgreSQL: the warehouse/type filters below also run nested queries, so the statement
-			# must be built before the unbuffered (named) cursor is opened; a named cursor can only
-			# be executed once.
-			stream_query = self._build_stock_ledger_entries_query()
 
 		with frappe.db.unbuffered_cursor():
 			if stock_ledger_entries is None:
-				stock_ledger_entries = self._group_bundle_entries(
-					stream_query.run(as_dict=True, as_iterator=True)
-				)
+				stock_ledger_entries = self._group_bundle_entries(self._get_stock_ledger_entries())
 
 			for row in adjustment_netting.net_by_lot(stock_ledger_entries, item_field="name"):
 				self._process_stock_ledger_entry(row)
@@ -1228,9 +1221,6 @@ class FIFOSlots:
 		return item_aggregated_data
 
 	def _get_stock_ledger_entries(self) -> Iterator[dict]:
-		return self._build_stock_ledger_entries_query().run(as_dict=True, as_iterator=True)
-
-	def _build_stock_ledger_entries_query(self):
 		sle = frappe.qb.DocType("Stock Ledger Entry")
 		entry = frappe.qb.DocType("Serial and Batch Entry")
 		batch = frappe.qb.DocType("Batch")

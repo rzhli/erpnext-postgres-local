@@ -2006,7 +2006,7 @@ class TestStockLedgerEntry(ERPNextTestSuite, StockTestMixin):
 			}
 		)
 		self.assertTrue(future_sle_exists(args, for_update=True))
-		if frappe.db.db_type == "postgres":
+		if frappe.db.db_type == "mariadb":
 			self.assertIn("for update", frappe.db.last_query.lower())
 
 	def test_locking_future_sle_read_scans_only_item_warehouse_ranges(self):

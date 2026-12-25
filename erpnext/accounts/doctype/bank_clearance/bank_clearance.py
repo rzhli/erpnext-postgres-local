@@ -7,7 +7,7 @@ from frappe import _, msgprint
 from frappe.model.document import Document
 from frappe.query_builder import Case
 from frappe.query_builder.custom import ConstantColumn
-from frappe.query_builder.functions import Coalesce, Max, Sum
+from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import cint, flt, fmt_money, getdate
 from pypika import Order
 
@@ -274,9 +274,9 @@ def get_payment_entries_for_bank_clearance(
 			Sum(journal_entry_account.debit_in_account_currency).as_("debit"),
 			Sum(journal_entry_account.credit_in_account_currency).as_("credit"),
 			journal_entry.posting_date,
-			Max(journal_entry_account.against_account).as_("against_account"),
+			journal_entry_account.against_account,
 			journal_entry.clearance_date,
-			Max(journal_entry_account.account_currency).as_("account_currency"),
+			journal_entry_account.account_currency,
 		)
 		.where(
 			(journal_entry_account.account == account)
@@ -288,7 +288,9 @@ def get_payment_entries_for_bank_clearance(
 	)
 
 	if not include_reconciled_entries:
-		journal_entry_query = journal_entry_query.where(journal_entry.clearance_date.isnull())
+		journal_entry_query = journal_entry_query.where(
+			(journal_entry.clearance_date.isnull()) | (journal_entry.clearance_date == "0000-00-00")
+		)
 
 	journal_entries = (
 		journal_entry_query.groupby(journal_entry_account.account, journal_entry.name)
@@ -361,7 +363,9 @@ def get_payment_entries_for_bank_clearance(
 	)
 
 	if not include_reconciled_entries:
-		payment_entry_query = payment_entry_query.where(pe.clearance_date.isnull())
+		payment_entry_query = payment_entry_query.where(
+			(pe.clearance_date.isnull()) | (pe.clearance_date == "0000-00-00")
+		)
 
 	payment_entries = (payment_entry_query.orderby(pe.posting_date).orderby(pe.name, order=Order.desc)).run(
 		as_dict=True
@@ -402,7 +406,9 @@ def get_payment_entries_for_bank_clearance(
 	)
 
 	if not include_reconciled_entries:
-		paid_purchase_invoices_query = paid_purchase_invoices_query.where(pi.clearance_date.isnull())
+		paid_purchase_invoices_query = paid_purchase_invoices_query.where(
+			(pi.clearance_date.isnull()) | (pi.clearance_date == "0000-00-00")
+		)
 
 	paid_purchase_invoices = (
 		paid_purchase_invoices_query.orderby(pi.posting_date).orderby(pi.name, order=Order.desc)
@@ -446,7 +452,9 @@ def get_payment_entries_for_bank_clearance(
 		)
 
 		if not include_reconciled_entries:
-			pos_sales_invoices_query = pos_sales_invoices_query.where(si_payment.clearance_date.isnull())
+			pos_sales_invoices_query = pos_sales_invoices_query.where(
+				(si_payment.clearance_date.isnull()) | (si_payment.clearance_date == "0000-00-00")
+			)
 
 		pos_sales_invoices = (
 			pos_sales_invoices_query.orderby(si.posting_date).orderby(si.name, order=Order.desc)

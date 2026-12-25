@@ -576,9 +576,12 @@ def set_expired_status():
 	)
 
 	# if not exists any SO, set status as Expired
-	frappe.db.sql(
-		f"""UPDATE `tabQuotation` SET status = 'Expired' FROM `tabSales Order`, `tabSales Order Item` WHERE {cond} and not exists({so_against_quo})""",
-		(nowdate(),),
+	frappe.db.multisql(
+		{
+			"mariadb": f"""UPDATE `tabQuotation`  SET `tabQuotation`.status = 'Expired' WHERE {cond} and not exists({so_against_quo})""",
+			"postgres": f"""UPDATE `tabQuotation` SET status = 'Expired' FROM `tabSales Order`, `tabSales Order Item` WHERE {cond} and not exists({so_against_quo})""",
+		},
+		(nowdate()),
 	)
 
 	for opportunity in get_opportunities_of_quotations(expired_quotations):

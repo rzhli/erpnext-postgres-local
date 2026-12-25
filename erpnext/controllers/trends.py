@@ -441,7 +441,7 @@ def based_wise_columns_query(based_on, trans):
 			{"label": _("Item Name"), "fieldtype": "Data", "width": 120, "fieldname": "item_name"},
 		]
 		# item_name is stored per line and editable, so it is not functionally dependent on item_code
-		# and Max() over it is a sort with database-dependent collation. Read it
+		# and Max() over it is a sort -- which MariaDB and PostgreSQL resolve differently. Read it
 		# from the Item master instead: that IS functionally dependent on the grouped item_code, so
 		# it can be grouped without splitting rows and is identical on both engines by construction.
 		based_on_details["based_on_select"] = [t2.item_code, item_master.item_name.as_("item_name")]

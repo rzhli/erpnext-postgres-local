@@ -10,7 +10,9 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 class TestLeadDetailsReport(ERPNextTestSuite):
 	def test_address_column_omits_empty_line(self):
-		"""The report must render a clean address when address_line2 is empty."""
+		"""An empty address_line2 is '' on MariaDB but NULL on Postgres; CONCAT_WS
+		keeps the empty string (trailing ', ') on MariaDB while Postgres drops it.
+		The report must render the same clean address on both engines."""
 		lead = frappe.get_doc(
 			{"doctype": "Lead", "lead_name": "_Test PG Lead Address", "company": "_Test Company"}
 		).insert()

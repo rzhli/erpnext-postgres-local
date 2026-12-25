@@ -11,13 +11,13 @@ def execute():
 
 		(
 			frappe.qb.update(ps)
-			.from_(parent)
+			.join(parent)
+			.on(ps.parent == parent.name)
 			.set(ps.outstanding, outstanding)
 			.set(ps.base_payment_amount, ps.payment_amount * parent.conversion_rate)
 			.set(ps.base_outstanding, outstanding * parent.conversion_rate)
 			.where(
-				(ps.parent == parent.name)
-				& (ps.parenttype == parenttype)
+				(ps.parenttype == parenttype)
 				& (parent.docstatus == 1)
 				& (ps.invoice_portion == 0)
 				& (ps.outstanding == 0)
