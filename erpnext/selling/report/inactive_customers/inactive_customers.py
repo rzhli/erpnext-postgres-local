@@ -5,8 +5,8 @@
 import frappe
 from frappe import _
 from frappe.permissions import get_user_permissions
-from frappe.query_builder import Case, CustomFunction
-from frappe.query_builder.functions import Count, Max, Sum
+from frappe.query_builder import Case
+from frappe.query_builder.functions import Count, CurDate, DateDiffDays, Max, Sum
 from frappe.utils import cint
 from pypika.analytics import RowNumber
 
@@ -43,9 +43,6 @@ def get_sales_details(doctype):
 	customer = frappe.qb.DocType("Customer")
 	sales = frappe.qb.DocType(doctype)
 
-	date_diff = CustomFunction("DATEDIFF", ["d1", "d2"])
-	current_date = CustomFunction("CURRENT_DATE", [])
-
 	if doctype == "Sales Order":
 		date_col = sales.transaction_date
 		# a Closed order is only partially fulfilled, so count it pro rata by delivery
@@ -64,7 +61,7 @@ def get_sales_details(doctype):
 		num_of_order = Count(Case().when(not_return, sales.name)).distinct()
 		last_order_date = Max(Case().when(not_return, date_col))
 
-	days_since_last_order = date_diff(current_date(), last_order_date)
+	days_since_last_order = DateDiffDays(CurDate(), last_order_date)
 
 	query = (
 		frappe.qb.from_(customer)

@@ -7,13 +7,11 @@ import sys
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder import CustomFunction
 from frappe.query_builder.functions import Count, Sum
+from frappe.query_builder.functions import DateDiffDays as DateDiff
 from frappe.utils import date_diff, flt
 
 from erpnext.controllers.status_updater import COMPLETE_PERCENTAGE
-
-DateDiff = CustomFunction("DATEDIFF", ["end_date", "start_date"])
 
 
 class VariablePathNotFound(frappe.ValidationError):

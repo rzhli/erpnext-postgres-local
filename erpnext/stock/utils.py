@@ -51,7 +51,7 @@ def get_stock_value_from_bin(warehouse=None, item_code=None):
 
 	query = (
 		"""select sum(stock_value) from `tabBin`, `tabItem` where 1 = 1
-		and `tabItem`.name = `tabBin`.item_code and ifnull(`tabItem`.disabled, 0) = 0 %s"""
+		and `tabItem`.name = `tabBin`.item_code and coalesce(`tabItem`.disabled, 0) = 0 %s"""
 		% conditions
 	)
 
@@ -229,7 +229,7 @@ def get_latest_stock_qty(item_code: str, warehouse: str | None = None):
 		if is_group:
 			values.extend([lft, rgt])
 			condition += "and exists (\
-				select name from `tabWarehouse` wh where wh.name = tabBin.warehouse\
+				select name from `tabWarehouse` wh where wh.name = `tabBin`.warehouse\
 				and wh.lft >= %s and wh.rgt <= %s)"
 
 		else:
@@ -237,7 +237,7 @@ def get_latest_stock_qty(item_code: str, warehouse: str | None = None):
 			condition += " AND warehouse = %s"
 
 	actual_qty = frappe.db.sql(
-		f"""select sum(actual_qty) from tabBin
+		f"""select sum(actual_qty) from `tabBin`
 		where item_code=%s {condition}""",
 		values,
 	)[0][0]

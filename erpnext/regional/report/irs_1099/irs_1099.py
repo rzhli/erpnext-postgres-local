@@ -127,11 +127,11 @@ def get_payer_address_html(company):
 		SELECT
 			name
 		FROM
-			tabAddress
+			`tabAddress`
 		WHERE
 			is_your_company_address = 1
 		ORDER BY
-			address_type="Postal" DESC, address_type="Billing" DESC
+			address_type='Postal' DESC, address_type='Billing' DESC
 		LIMIT 1
 	""",
 		{"company": company},
@@ -152,14 +152,14 @@ def get_street_address_html(party_type, party):
 		SELECT
 			link.parent
 		FROM
-			`tabDynamic Link` link,
-			`tabAddress` address
+			`tabDynamic Link` link
+			JOIN `tabAddress` address ON address.name = link.parent
 		WHERE
-			link.parenttype = "Address"
+			link.parenttype = 'Address'
 				AND link.link_name = %(party)s
 		ORDER BY
-			address.address_type="Postal" DESC,
-			address.address_type="Billing" DESC
+			address.address_type='Postal' DESC,
+			address.address_type='Billing' DESC
 		LIMIT 1
 	""",
 		{"party": party},

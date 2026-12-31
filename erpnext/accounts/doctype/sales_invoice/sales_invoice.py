@@ -1778,26 +1778,12 @@ class SalesInvoice(SellingController):
 		self.total_billing_hours = timesheet_sum("billing_hours")
 
 	def get_warehouse(self):
-		user_pos_profile = frappe.db.sql(
-			"""select name, warehouse from `tabPOS Profile`
-			where ifnull(user,'') = %s and company = %s""",
-			(frappe.session["user"], self.company),
-		)
-		warehouse = user_pos_profile[0][1] if user_pos_profile else None
+		from erpnext.accounts.doctype.pos_profile.pos_profile import pos_profile_query
 
-		if not warehouse:
-			global_pos_profile = frappe.db.sql(
-				"""select name, warehouse from `tabPOS Profile`
-				where (user is null or user = '') and company = %s""",
-				self.company,
-			)
-
-			if global_pos_profile:
-				warehouse = global_pos_profile[0][1]
-			elif not user_pos_profile:
-				msgprint(_("POS Profile required to make POS Entry"), raise_exception=True)
-
-		return warehouse
+		profiles = pos_profile_query("POS Profile", "", "name", 0, 1, {"company": self.company})
+		if not profiles:
+			throw(_("POS Profile required to make POS Entry"))
+		return frappe.get_cached_value("POS Profile", profiles[0][0], "warehouse")
 
 	def set_income_account_for_fixed_assets(self):
 		for item in self.items:

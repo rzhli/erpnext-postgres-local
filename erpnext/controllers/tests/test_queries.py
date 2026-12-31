@@ -55,6 +55,18 @@ class TestQueries(ERPNextTestSuite):
 		query(txt="", filters={"supplier": None})
 		query(txt="", filters={"supplier": ""})
 
+	def test_item_query_pagination_and_expiry(self):
+		prefix = frappe.generate_hash(length=12)
+		active = make_item(prefix + "-a", {"end_of_life": None})
+		valid = make_item(prefix + "-b", {"end_of_life": frappe.utils.add_days(frappe.utils.today(), 1)})
+		make_item(prefix + "-c", {"end_of_life": frappe.utils.add_days(frappe.utils.today(), -1)})
+
+		query = add_default_params(queries.item_query, "Item")
+		first = query(txt=prefix, start=0, page_len=1)
+		second = query(txt=prefix, start=1, page_len=1)
+		self.assertEqual({first[0][0], second[0][0]}, {active.name, valid.name})
+		self.assertFalse(query(txt=prefix, start=2, page_len=1))
+
 	def test_item_query_with_percent_in_permitted_company(self):
 		company = frappe.get_doc(
 			{

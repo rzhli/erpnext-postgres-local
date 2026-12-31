@@ -4,7 +4,7 @@
 
 import frappe
 from frappe import _
-from frappe.query_builder import CustomFunction
+from frappe.query_builder.functions import CurDate, DateDiffDays
 from frappe.utils import cint
 from frappe.utils.nestedset import get_descendants_of
 
@@ -110,11 +110,8 @@ def get_sales_details(filters):
 	child_doctype = "Sales Order Item" if filters["based_on"] == "Sales Order" else "Sales Invoice Item"
 	child = frappe.qb.DocType(child_doctype)
 
-	date_diff = CustomFunction("DATEDIFF", ["d1", "d2"])
-	current_date = CustomFunction("CURRENT_DATE", [])
-
 	date_col = parent.transaction_date if filters["based_on"] == "Sales Order" else parent.posting_date
-	days_since_last_order = date_diff(current_date(), date_col)
+	days_since_last_order = DateDiffDays(CurDate(), date_col)
 
 	query = (
 		frappe.qb.from_(parent)

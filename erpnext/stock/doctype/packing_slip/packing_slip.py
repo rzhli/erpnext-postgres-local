@@ -254,10 +254,9 @@ def item_details(doctype, txt, searchfield, start, page_len, filters):
 	from erpnext.controllers.queries import get_match_cond
 
 	return frappe.db.sql(
-		"""select name, item_name, description from `tabItem`
-				where name in ( select item_code FROM `tabDelivery Note Item`
-	 						where parent= {})
-	 			and {} like "{}" {}
-	 			limit  {} offset {} """.format("%s", searchfield, "%s", get_match_cond(doctype), "%s", "%s"),
-		((filters or {}).get("delivery_note"), "%%%s%%" % txt, page_len, start),
+		f"""select name, item_name, description from `tabItem`
+				where name in (select item_code FROM `tabDelivery Note Item` where parent = %s)
+				and `{searchfield}` like %s {get_match_cond(doctype)}
+				limit %s offset %s""",
+		((filters or {}).get("delivery_note"), f"%{txt}%", page_len, start),
 	)

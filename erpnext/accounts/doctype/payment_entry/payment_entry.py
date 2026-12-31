@@ -900,7 +900,7 @@ class PaymentEntry(AccountsController):
 				je_accounts = frappe.db.sql(
 					"""select debit, credit from `tabJournal Entry Account`
 					where account = %s and party=%s and docstatus = 1 and parent = %s
-					and (reference_type is null or reference_type in ("", "Sales Order", "Purchase Order"))
+					and (reference_type is null or reference_type in ('', 'Sales Order', 'Purchase Order'))
 					""",
 					(self.party_account, self.party, d.reference_name),
 					as_dict=True,
@@ -2842,8 +2842,8 @@ def get_orders_to_be_billed(
 		"""
 		select
 			name as voucher_no,
-			if({rounded_total_field}, {rounded_total_field}, {grand_total_field}) as invoice_amount,
-			(if({rounded_total_field}, {rounded_total_field}, {grand_total_field}) - advance_paid) as outstanding_amount,
+			coalesce(nullif({rounded_total_field}, 0), {grand_total_field}) as invoice_amount,
+			(coalesce(nullif({rounded_total_field}, 0), {grand_total_field}) - advance_paid) as outstanding_amount,
 			transaction_date as posting_date
 		from
 			`tab{voucher_type}`
@@ -2851,8 +2851,8 @@ def get_orders_to_be_billed(
 			{party_type} = %s
 			and docstatus = 1
 			and company = %s
-			and status != "Closed"
-			and if({rounded_total_field}, {rounded_total_field}, {grand_total_field}) > advance_paid
+			and status != 'Closed'
+			and coalesce(nullif({rounded_total_field}, 0), {grand_total_field}) > advance_paid
 			and abs(100 - per_billed) > 0.01
 			{condition}
 		order by
@@ -2926,8 +2926,8 @@ def get_negative_outstanding_invoices(
 	return frappe.db.sql(
 		"""
 		select
-			"{voucher_type}" as voucher_type, name as voucher_no, {account} as account,
-			if({rounded_total_field}, {rounded_total_field}, {grand_total_field}) as invoice_amount,
+			'{voucher_type}' as voucher_type, name as voucher_no, {account} as account,
+			coalesce(nullif({rounded_total_field}, 0), {grand_total_field}) as invoice_amount,
 			outstanding_amount, posting_date,
 			due_date, conversion_rate as exchange_rate, %s as currency
 		from
@@ -2942,7 +2942,7 @@ def get_negative_outstanding_invoices(
 		""".format_map(
 			{
 				"supplier_condition": supplier_condition,
-				"condition": condition,
+				"condition": condition or "",
 				"rounded_total_field": rounded_total_field,
 				"grand_total_field": grand_total_field,
 				"voucher_type": invoice_type,
@@ -3883,7 +3883,7 @@ def get_paid_amount(dt, dn, party_type, party, account, due_date):
 
 	paid_amount = frappe.db.sql(
 		f"""
-		select ifnull(sum({dr_or_cr}), 0) as paid_amount
+		select coalesce(sum({dr_or_cr}), 0) as paid_amount
 		from `tabGL Entry`
 		where against_voucher_type = %s
 			and against_voucher = %s

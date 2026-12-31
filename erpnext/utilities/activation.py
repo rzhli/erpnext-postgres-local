@@ -55,7 +55,9 @@ def get_level(site_info):
 	sales_data.append({"Communication": communication_number})
 
 	# recent login
-	if frappe.db.sql("select name from tabUser where last_login > date_sub(now(), interval 2 day) limit 1"):
+	if frappe.db.exists(
+		"User", {"last_login": (">", frappe.utils.add_days(frappe.utils.now_datetime(), -2))}
+	):
 		activation_level += 1
 
 	level = {"activation_level": activation_level, "sales_data": sales_data}

@@ -2,8 +2,8 @@
 # License: MIT. See LICENSE
 
 import frappe
-from frappe import _, qb, query_builder
-from frappe.query_builder import Criterion, functions
+from frappe import _, qb
+from frappe.query_builder import Case, Criterion, functions
 from frappe.utils.dateutils import getdate
 from pypika.terms import Bracket, LiteralValue
 
@@ -186,9 +186,6 @@ def get_so_with_invoices(filters):
 	conditions = get_conditions(filters)
 	filter_criterions = build_filter_criterions(filters)
 
-	datediff = query_builder.CustomFunction("DATEDIFF", ["cur_date", "due_date"])
-	ifelse = query_builder.CustomFunction("IF", ["condition", "then", "else"])
-
 	query_so = (
 		qb.from_(so)
 		.join(soi)
@@ -200,7 +197,7 @@ def get_so_with_invoices(filters):
 		.select(
 			so.customer,
 			so.transaction_date.as_("submitted"),
-			ifelse(datediff(ps.due_date, functions.CurDate()) < 0, "Overdue", "Unpaid").as_("status"),
+			Case().when(ps.due_date < functions.CurDate(), "Overdue").else_("Unpaid").as_("status"),
 			ps.payment_term,
 			ps.description,
 			ps.due_date,
@@ -238,7 +235,7 @@ def get_so_with_invoices(filters):
 			.on(soi.name == sii.so_detail)
 			.select(sii.sales_order, sii.parent.as_("invoice"), si.base_grand_total.as_("invoice_amount"))
 			.where((sii.sales_order.isin([x.name for x in sorders])) & (si.docstatus == 1))
-			.groupby(sii.parent)
+			.groupby(sii.sales_order, sii.parent, si.name)
 		)
 		invoices = query_inv.run(as_dict=True)
 

@@ -7,7 +7,7 @@ from collections import OrderedDict
 import frappe
 from frappe import _, qb
 from frappe.query_builder import Case, CustomFunction
-from frappe.query_builder.functions import Coalesce, Max, Sum
+from frappe.query_builder.functions import Coalesce, DateDiffDays, Max, Sum
 from frappe.utils import flt, getdate, nowdate
 from frappe.utils.nestedset import get_descendants_of
 
@@ -61,8 +61,7 @@ def get_data(filters):
 	si = qb.DocType("Sales Invoice")
 
 	# use the app's today rather than the DB server's CURRENT_DATE so delay_days is timezone-stable
-	datediff = CustomFunction("DATEDIFF", ["end_date", "start_date"])
-	delay = datediff(nowdate(), soi.delivery_date)
+	delay = DateDiffDays(nowdate(), soi.delivery_date)
 	conversion_rate = Coalesce(so.conversion_rate, 1)
 	is_closed = so.status == "Closed"
 	no_delay = so.status.isin(["Completed", "To Bill", "Closed"])

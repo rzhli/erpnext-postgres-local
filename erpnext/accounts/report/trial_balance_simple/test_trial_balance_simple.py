@@ -8,6 +8,23 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestTrialBalanceSimple(ERPNextTestSuite):
+	def test_totals_are_separate_for_each_finance_book(self):
+		company = frappe.generate_hash(length=12)
+		for book, amount in (("A", 100), ("A", 25), ("B", 40)):
+			(
+				frappe.qb.into("GL Entry")
+				.columns(
+					"name", "company", "posting_date", "account", "finance_book", "debit", "is_cancelled"
+				)
+				.insert(frappe.generate_hash(), company, "2026-01-01", "Cash", book, amount, 0)
+			).run()
+
+		report_path = frappe.get_module_path(
+			"accounts", "report", "trial_balance_simple", "trial_balance_simple.json"
+		)
+		rows = frappe.db.sql(frappe.get_file_json(report_path)["query"], {"company": company})
+		self.assertEqual([(row[6], row[4]) for row in rows], [("A", 125), ("B", 40)])
+
 	def test_rows_limited_to_permitted_accounts(self):
 		make_journal_entry("_Test Account Cost for Goods Sold - _TC", "_Test Bank - _TC", 100, submit=True)
 		# run the shipped query even if the site has not been migrated since it changed

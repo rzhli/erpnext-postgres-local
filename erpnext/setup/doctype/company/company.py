@@ -13,12 +13,14 @@ from frappe.custom.doctype.property_setter.property_setter import make_property_
 from frappe.desk.page.setup_wizard.setup_wizard import make_records
 from frappe.utils import (
 	add_months,
+	add_years,
 	cint,
 	formatdate,
 	get_first_day,
 	get_last_day,
 	get_link_to_form,
 	get_timestamp,
+	getdate,
 	today,
 )
 from frappe.utils.nestedset import NestedSet, get_root_of, rebuild_tree
@@ -981,7 +983,7 @@ def update_company_current_month_sales(company):
 	"""Update Company's Total Monthly Sales.
 
 	Postgres compatibility:
-	- Avoid MariaDB-only DATE_FORMAT().
+	- Avoid database-specific date formatting.
 	- Use a date range for the current month instead (portable + index-friendly).
 	"""
 
@@ -1120,24 +1122,27 @@ def get_all_transactions_annual_history(company):
 
 			UNION ALL
 
-			select name, creation as transaction_date, company
+			select name, cast(creation as date) as transaction_date, company
 			from `tabIssue`
 
 			UNION ALL
 
-			select name, creation as transaction_date, company
+			select name, cast(creation as date) as transaction_date, company
 			from `tabProject`
 		) t
 
 		where
-			company=%s
+			company=%(company)s
 			and
-			transaction_date > date_sub(curdate(), interval 1 year)
+			transaction_date > %(one_year_ago)s
 
 		group by
 			transaction_date
 			""",
-		(company),
+		{
+			"company": company,
+			"one_year_ago": add_years(getdate(), -1),
+		},
 		as_dict=True,
 	)
 
@@ -1184,7 +1189,7 @@ def get_default_company_address(name, sort_key="is_primary_address", existing_ad
 			`tabAddress` addr, `tabDynamic Link` dl
 		WHERE
 			dl.parent = addr.name and dl.link_doctype = 'Company' and
-			dl.link_name = {} and ifnull(addr.disabled, 0) = 0
+			dl.link_name = {} and coalesce(addr.disabled, 0) = 0
 		""".format(sort_key, "%s"),
 		(name),
 	)  # nosec

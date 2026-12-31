@@ -22,7 +22,7 @@ def set_by_naming_series(doctype, fieldname, naming_series, hide_name_field=True
 		try:
 			frappe.db.sql(
 				"""update `tab{doctype}` set naming_series={s} where
-				ifnull(naming_series, '')=''""".format(doctype=doctype, s="%s"),
+				coalesce(naming_series, '')=''""".format(doctype=doctype, s="%s"),
 				get_default_naming_series(doctype),
 			)
 		except NamingSeriesNotSetError:
@@ -44,5 +44,5 @@ def set_by_naming_series(doctype, fieldname, naming_series, hide_name_field=True
 			# set values for mandatory
 			frappe.db.sql(
 				f"""update `tab{doctype}` set `{fieldname}`=`name` where
-				ifnull({fieldname}, '')=''"""
+				coalesce({fieldname}, '')=''"""
 			)

@@ -39,8 +39,9 @@ def clear_logs_with_references(doctype, filters):
 def update_doctypes():
 	for d in frappe.db.sql(
 		"""select df.parent, df.fieldname
-		from tabDocField df, tabDocType dt where df.fieldname
-		like "%description%" and df.parent = dt.name and dt.istable = 1""",
+		from `tabDocField` df, `tabDocType` dt where df.fieldname
+		like %s and df.parent = dt.name and dt.istable = 1""",
+		("%description%",),
 		as_dict=1,
 	):
 		dt = frappe.get_doc("DocType", d.parent)

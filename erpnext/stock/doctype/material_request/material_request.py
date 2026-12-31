@@ -17,8 +17,8 @@ from frappe.query_builder.functions import IfNull, Min, Sum
 from frappe.utils import (
 	cint,
 	comma_and,
-	cstr,
 	flt,
+	get_datetime,
 	get_link_to_form,
 	getdate,
 	new_line_sep,
@@ -419,10 +419,8 @@ class MaterialRequest(BuyingController):
 		self.set_status(update=True, status="Cancelled")
 
 	def check_modified_date(self):
-		mod_db = frappe.db.sql("""select modified from `tabMaterial Request` where name = %s""", self.name)
-		date_diff = frappe.db.sql("""select TIMEDIFF(%s, %s)""", (mod_db[0][0], cstr(self.modified)))
-
-		if date_diff and date_diff[0][0]:
+		mod_db = frappe.db.get_value("Material Request", self.name, "modified")
+		if mod_db and get_datetime(mod_db) != get_datetime(self.modified):
 			frappe.throw(_("{0} {1} has been modified. Please refresh.").format(_(self.doctype), self.name))
 
 	def update_status(self, status):

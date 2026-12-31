@@ -676,7 +676,7 @@ class StatusUpdater(Document):
 
 				# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- fields come from the controller's status_updater config
 				args["second_source_condition"] = frappe.db.sql(
-					""" select ifnull((select sum({second_source_field})
+					""" select coalesce((select sum({second_source_field})
 					from `tab{second_source_dt}`
 					where `{second_join_field}`=%(detail_id)s
 					and (`tab{second_source_dt}`.docstatus=1)
@@ -692,7 +692,7 @@ class StatusUpdater(Document):
 					# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- fields come from the controller's status_updater config
 					frappe.db.sql(
 						"""
-						(select ifnull(sum({source_field}), 0)
+						(select coalesce(sum({source_field}), 0)
 							from `tab{source_dt}` where `{join_field}`=%(detail_id)s
 							and (docstatus=1 {cond}) {extra_cond})
 				""".format(**args),
@@ -866,7 +866,7 @@ class StatusUpdater(Document):
 		for ref_dn in zero_amount_refdoc:
 			ref_doc_qty = flt(
 				frappe.db.sql(
-					"""select ifnull(sum(qty), 0) from `tab{} Item`
+					"""select coalesce(sum(qty), 0) from `tab{} Item`
 				where parent={}""".format(ref_dt, "%s"),
 					(ref_dn),
 				)[0][0]
@@ -874,7 +874,7 @@ class StatusUpdater(Document):
 
 			billed_qty = flt(
 				frappe.db.sql(
-					"""select ifnull(sum(qty), 0)
+					"""select coalesce(sum(qty), 0)
 				from `tab{} Item` where {}={} and docstatus=1""".format(self.doctype, ref_fieldname, "%s"),
 					(ref_dn),
 				)[0][0]

@@ -384,7 +384,7 @@ def get_account_columns(invoice_list, include_payments):
 		unrealized_profit_loss_accounts = frappe.db.sql_list(
 			"""SELECT distinct unrealized_profit_loss_account
 			from `tabPurchase Invoice` where docstatus = 1 and name in (%s)
-			and ifnull(unrealized_profit_loss_account, '') != ''
+			and coalesce(unrealized_profit_loss_account, '') != ''
 			and is_internal_supplier = 1
 			order by unrealized_profit_loss_account"""
 			% ", ".join(["%s"] * len(invoice_list)),

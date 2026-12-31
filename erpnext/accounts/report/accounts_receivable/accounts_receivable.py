@@ -5,10 +5,10 @@
 from collections import OrderedDict
 
 import frappe
-from frappe import _, qb, query_builder, scrub
+from frappe import _, qb, scrub
 from frappe.database.schema import get_definition
 from frappe.permissions import get_allowed_docs_for_doctype
-from frappe.query_builder import Criterion
+from frappe.query_builder import Case, Criterion
 from frappe.query_builder.functions import Substring, Sum
 from frappe.utils import cint, cstr, flt, getdate, nowdate
 
@@ -698,7 +698,6 @@ class ReceivablePayableReport:
 	def get_future_payments_from_payment_entry(self):
 		pe = frappe.qb.DocType("Payment Entry")
 		pe_ref = frappe.qb.DocType("Payment Entry Reference")
-		ifelse = query_builder.CustomFunction("IF", ["condition", "then", "else"])
 
 		return (
 			frappe.qb.from_(pe)
@@ -712,11 +711,10 @@ class ReceivablePayableReport:
 				(pe.posting_date).as_("future_date"),
 				(pe_ref.allocated_amount).as_("future_amount"),
 				(pe.reference_no).as_("future_ref"),
-				ifelse(
-					pe.payment_type == "Receive",
-					pe.source_exchange_rate * pe_ref.allocated_amount,
-					pe.target_exchange_rate * pe_ref.allocated_amount,
-				).as_("future_amount_in_base_currency"),
+				Case()
+				.when(pe.payment_type == "Receive", pe.source_exchange_rate * pe_ref.allocated_amount)
+				.else_(pe.target_exchange_rate * pe_ref.allocated_amount)
+				.as_("future_amount_in_base_currency"),
 			)
 			.where(self.get_future_or_draft_condition(pe) & (pe.party_type.isin(self.party_type)))
 		).run(as_dict=True)
@@ -744,30 +742,15 @@ class ReceivablePayableReport:
 			)
 		)
 
+		payable = self.account_type == "Payable"
+		amount = jea.debit_in_account_currency if payable else jea.credit_in_account_currency
+		base_amount = jea.debit if payable else jea.credit
 		if self.filters.get("party"):
-			if self.account_type == "Payable":
-				query = query.select(
-					Sum(jea.debit_in_account_currency - jea.credit_in_account_currency).as_("future_amount")
-				)
-				query = query.select(Sum(jea.debit - jea.credit).as_("future_amount_in_base_currency"))
-			else:
-				query = query.select(
-					Sum(jea.credit_in_account_currency - jea.debit_in_account_currency).as_("future_amount")
-				)
-				query = query.select(Sum(jea.credit - jea.debit).as_("future_amount_in_base_currency"))
-		else:
-			query = query.select(
-				Sum(jea.debit if self.account_type == "Payable" else jea.credit).as_(
-					"future_amount_in_base_currency"
-				)
-			)
-			query = query.select(
-				Sum(
-					jea.debit_in_account_currency
-					if self.account_type == "Payable"
-					else jea.credit_in_account_currency
-				).as_("future_amount")
-			)
+			amount = amount - (jea.credit_in_account_currency if payable else jea.debit_in_account_currency)
+			base_amount = base_amount - (jea.credit if payable else jea.debit)
+		query = query.select(
+			Sum(amount).as_("future_amount"), Sum(base_amount).as_("future_amount_in_base_currency")
+		)
 
 		group_by = (
 			je.name,
@@ -779,7 +762,7 @@ class ReceivablePayableReport:
 			je.cheque_no,
 		)
 		query = query.groupby(*group_by).orderby(*group_by)
-		query = query.having(qb.Field("future_amount") > 0)
+		query = query.having(Sum(amount) > 0)
 		return query.run(as_dict=True)
 
 	def allocate_future_payments(self, row):

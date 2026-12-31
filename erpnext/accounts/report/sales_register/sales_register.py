@@ -412,7 +412,7 @@ def get_account_columns(invoice_list, include_payments):
 			"""SELECT distinct unrealized_profit_loss_account
 			from `tabSales Invoice` where docstatus = 1 and name in (%s)
 			and is_internal_customer = 1
-			and ifnull(unrealized_profit_loss_account, '') != ''
+			and coalesce(unrealized_profit_loss_account, '') != ''
 			order by unrealized_profit_loss_account"""
 			% ", ".join(["%s"] * len(invoice_list)),
 			tuple(inv.name for inv in invoice_list),

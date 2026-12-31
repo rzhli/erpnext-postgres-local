@@ -5,7 +5,7 @@
 import frappe
 from frappe import _
 from frappe.query_builder import DocType
-from frappe.query_builder.custom import GROUP_CONCAT
+from frappe.query_builder.functions import GroupConcat
 from frappe.utils.nestedset import get_descendants_of
 
 from erpnext.accounts.report.utils import validate_date_range
@@ -89,7 +89,7 @@ def get_data(filters):
 			Opportunity.party_name,
 			Opportunity.customer_name,
 			Opportunity.opportunity_type,
-			GROUP_CONCAT(OpportunityLostReasonDetail.lost_reason, alias="lost_reason").separator(", "),
+			GroupConcat(OpportunityLostReasonDetail.lost_reason, alias="lost_reason").separator(", "),
 			Opportunity.sales_stage,
 			Opportunity.territory,
 		)

@@ -99,7 +99,7 @@ def get_reserved_qty(item_code, warehouse):
 	reserved_qty = frappe.db.sql(
 		f"""
 		select
-			sum(dnpi_qty * (greatest(so_item_qty - so_item_delivered_qty - if(dont_reserve_qty_on_return, so_item_returned_qty, 0), 0) / so_item_qty))
+			sum(dnpi_qty * (greatest(so_item_qty - so_item_delivered_qty - case when dont_reserve_qty_on_return = 1 then so_item_returned_qty else 0 end, 0) / so_item_qty))
 		from
 			(
 				(select
@@ -301,7 +301,7 @@ def set_stock_balance_as_per_serial_no(
 
 	bin = frappe.db.sql(
 		"""select bin.item_code, bin.warehouse, bin.actual_qty, item.stock_uom
-		from `tabBin` bin, tabItem item
+		from `tabBin` bin, `tabItem` item
 		where bin.item_code = item.name and item.has_serial_no = 1 %s"""
 		% condition
 	)

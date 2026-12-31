@@ -493,7 +493,7 @@ def get_timeline_data(doctype: str, name: str) -> dict[int, int]:
 
 	return dict(
 		frappe.qb.from_(timesheet_detail)
-		.select(UnixTimestamp(timesheet_detail.from_time), Count("*"))
+		.select(UnixTimestamp(Date(timesheet_detail.from_time)), Count("*"))
 		.where(timesheet_detail.project == name)
 		.where(timesheet_detail.from_time > CurDate() - Interval(years=1))
 		.where(timesheet_detail.docstatus < 2)
@@ -575,13 +575,13 @@ def get_users_for_project(doctype, txt, searchfield, start, page_len, filters):
 		"""select name, concat_ws(' ', first_name, middle_name, last_name)
 		from `tabUser`
 		where enabled=1
-			and name not in ("Guest", "Administrator")
+			and name not in ('Guest', 'Administrator')
 			and ({key} like %(txt)s
 				or full_name like %(txt)s)
 			{fcond} {mcond}
 		order by
-			(case when locate(%(_txt)s, name) > 0 then locate(%(_txt)s, name) else 99999 end),
-			(case when locate(%(_txt)s, full_name) > 0 then locate(%(_txt)s, full_name) else 99999 end),
+			(case when position(%(_txt)s in name) > 0 then position(%(_txt)s in name) else 99999 end),
+			(case when position(%(_txt)s in full_name) > 0 then position(%(_txt)s in full_name) else 99999 end),
 			idx desc,
 			name, full_name
 		limit %(page_len)s offset %(start)s""".format(

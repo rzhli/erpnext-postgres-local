@@ -190,13 +190,13 @@ def get_mode_of_payments(filters):
 	invoice_list_names = ",".join("'" + invoice["name"] + "'" for invoice in invoice_list)
 	if invoice_list:
 		inv_mop = frappe.db.sql(
-			f"""select a.owner,a.posting_date, ifnull(b.mode_of_payment, '') as mode_of_payment
+			f"""select a.owner,a.posting_date, coalesce(b.mode_of_payment, '') as mode_of_payment
 			from `tabSales Invoice` a, `tabSales Invoice Payment` b
 			where a.name = b.parent
 			and a.docstatus = 1
 			and a.name in ({invoice_list_names})
 			union
-			select a.owner,a.posting_date, ifnull(b.mode_of_payment, '') as mode_of_payment
+			select a.owner,a.posting_date, coalesce(b.mode_of_payment, '') as mode_of_payment
 			from `tabSales Invoice` a, `tabPayment Entry` b,`tabPayment Entry Reference` c
 			where a.name = c.reference_name
 			and b.name = c.parent
@@ -204,7 +204,7 @@ def get_mode_of_payments(filters):
 			and a.name in ({invoice_list_names})
 			union
 			select si.owner, si.posting_date,
-			ifnull(a.voucher_type,'') as mode_of_payment
+			coalesce(a.voucher_type,'') as mode_of_payment
 			from `tabJournal Entry` a, `tabJournal Entry Account` b, `tabSales Invoice` si
 			where a.name = b.parent
 			and si.name = b.reference_name
@@ -244,7 +244,7 @@ def get_mode_of_payment_details(filters):
 				   sum(t.paid_amount) as paid_amount
 			from (
 				select a.owner, a.posting_date,
-				ifnull(b.mode_of_payment, '') as mode_of_payment, sum(b.base_amount) as paid_amount
+				coalesce(b.mode_of_payment, '') as mode_of_payment, sum(b.base_amount) as paid_amount
 				from `tabSales Invoice` a, `tabSales Invoice Payment` b
 				where a.name = b.parent
 				and a.docstatus = 1
@@ -252,7 +252,7 @@ def get_mode_of_payment_details(filters):
 				group by a.owner, a.posting_date, mode_of_payment
 				union all
 				select a.owner,a.posting_date,
-				ifnull(b.mode_of_payment, '') as mode_of_payment,
+				coalesce(b.mode_of_payment, '') as mode_of_payment,
 				sum(c.allocated_amount * case when b.payment_type = 'Receive'
 					then b.source_exchange_rate else b.target_exchange_rate end) as paid_amount
 				from `tabSales Invoice` a, `tabPayment Entry` b,`tabPayment Entry Reference` c
@@ -263,7 +263,7 @@ def get_mode_of_payment_details(filters):
 				group by a.owner, a.posting_date, mode_of_payment
 				union all
 				select si.owner, si.posting_date,
-				ifnull(a.voucher_type,'') as mode_of_payment, sum(b.credit)
+				coalesce(a.voucher_type,'') as mode_of_payment, sum(b.credit)
 				from `tabJournal Entry` a, `tabJournal Entry Account` b, `tabSales Invoice` si
 				where a.name = b.parent
 				and si.name = b.reference_name
@@ -280,7 +280,7 @@ def get_mode_of_payment_details(filters):
 
 		inv_change_amount = frappe.db.sql(
 			f"""select a.owner, a.posting_date,
-			ifnull(b.mode_of_payment, '') as mode_of_payment, sum(a.base_change_amount) as change_amount
+			coalesce(b.mode_of_payment, '') as mode_of_payment, sum(a.base_change_amount) as change_amount
 			from `tabSales Invoice` a, `tabSales Invoice Payment` b
 			where a.name = b.parent
 			and a.name in ({invoice_list_names})

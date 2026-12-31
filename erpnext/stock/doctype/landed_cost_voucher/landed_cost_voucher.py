@@ -747,7 +747,8 @@ def get_vendor_invoice_query(filters):
 			& (doctype.company == filters.get("company"))
 			& (item.is_stock_item == 0)
 		)
-		.having(frappe.qb.Field("unclaimed_amount") > 0)
+		.where(doctype.base_total - doctype.claimed_landed_cost_amount > 0)
+		.distinct()
 	)
 
 	if filters.get("name"):

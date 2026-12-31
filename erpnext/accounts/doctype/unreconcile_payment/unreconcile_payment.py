@@ -320,8 +320,17 @@ def get_linked_payments_for_doc(
 					ple.account_currency,
 				)
 				.where(Criterion.all(criteria))
-				.groupby(ple.voucher_no, ple.against_voucher_no)
-				.having(qb.Field("allocated_amount") > 0)
+				.groupby(
+					ple.company,
+					ple.account,
+					ple.party_type,
+					ple.party,
+					ple.account_currency,
+					ple.voucher_type,
+					ple.voucher_no,
+					ple.against_voucher_no,
+				)
+				.having(Abs(Sum(ple.amount_in_account_currency)) > 0)
 				.run(as_dict=True)
 			)
 			return res
@@ -346,7 +355,15 @@ def get_linked_payments_for_doc(
 					ple.account_currency,
 				)
 				.where(Criterion.all(criteria))
-				.groupby(ple.against_voucher_no)
+				.groupby(
+					ple.company,
+					ple.account,
+					ple.party_type,
+					ple.party,
+					ple.account_currency,
+					ple.against_voucher_type,
+					ple.against_voucher_no,
+				)
 			)
 
 			res = query.run(as_dict=True)
@@ -377,8 +394,8 @@ def get_linked_advances(company, docname):
 			adv.currency,
 		)
 		.where(Criterion.all(criteria))
-		.having(qb.Field("allocated_amount") > 0)
-		.groupby(adv.against_voucher_no)
+		.having(Abs(Sum(adv.amount)) > 0)
+		.groupby(adv.company, adv.against_voucher_type, adv.against_voucher_no, adv.currency)
 		.run(as_dict=True)
 	)
 

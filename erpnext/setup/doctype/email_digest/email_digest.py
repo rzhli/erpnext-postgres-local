@@ -298,7 +298,8 @@ class EmailDigest(Document):
 		todo_list = frappe.db.sql(
 			"""select *
 			from `tabToDo` where (owner=%s or assigned_by=%s) and status='Open'
-			order by field(priority, 'High', 'Medium', 'Low') asc, date asc limit 20""",
+			order by case priority when 'High' then 1 when 'Medium' then 2 when 'Low' then 3 else 0 end,
+			date asc limit 20""",
 			(user_id, user_id),
 			as_dict=True,
 		)

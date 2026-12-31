@@ -10,8 +10,7 @@ from frappe import _, bold
 from frappe.model.document import Document
 from frappe.model.mapper import map_child_doc
 from frappe.query_builder import Case
-from frappe.query_builder.custom import GROUP_CONCAT
-from frappe.query_builder.functions import Coalesce, Locate, Replace, Round, Sum
+from frappe.query_builder.functions import Coalesce, GroupConcat, Locate, Replace, Round, Sum
 from frappe.utils import ceil, cint, cstr, floor, flt, get_link_to_form
 from frappe.utils.nestedset import get_descendants_of
 from pypika.terms import ExistsCriterion
@@ -2563,14 +2562,14 @@ def get_pick_list_query(doctype, txt, searchfield, start, page_len, filters):
 		.select(
 			PICK_LIST.name,
 			customer.as_("customer"),
-			Replace(GROUP_CONCAT(PICK_LIST_ITEM.sales_order).distinct(), ",", "<br>").as_("sales_order"),
+			Replace(GroupConcat(PICK_LIST_ITEM.sales_order).distinct(), ",", "<br>").as_("sales_order"),
 		)
 		.where(PICK_LIST.docstatus == 1)
 		.where(PICK_LIST.purpose == "Delivery")
 		.where(PICK_LIST.status.isin(["Open", "Partly Delivered"]))
 		.where(PICK_LIST.company == filters.get("company"))
 		.where(customer == filters.get("customer"))
-		.groupby(PICK_LIST.name)
+		.groupby(PICK_LIST.name, customer)
 	)
 
 	for permission_doctype, table in (("Pick List", PICK_LIST), ("Sales Order", SALES_ORDER)):

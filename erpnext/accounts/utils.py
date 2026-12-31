@@ -414,9 +414,9 @@ def get_count_on(account, fieldname, date):
 				dr_or_cr = "debit" if fieldname == "invoiced_amount" else "credit"
 				cr_or_dr = "credit" if fieldname == "invoiced_amount" else "debit"
 				select_fields = (
-					"ifnull(sum(credit-debit),0)"
+					"coalesce(sum(credit-debit),0)"
 					if fieldname == "invoiced_amount"
-					else "ifnull(sum(debit-credit),0)"
+					else "coalesce(sum(debit-credit),0)"
 				)
 
 				if (
@@ -1312,17 +1312,20 @@ def fix_total_debit_credit():
 		as_dict=1,
 	)
 
-	for d in vouchers:
-		if abs(d.diff) > 0:
-			dr_or_cr = d.voucher_type == "Sales Invoice" and "credit" or "debit"
-
-			frappe.db.sql(
-				"""update `tabGL Entry` set {} = {} + {}
-				where voucher_type = {} and voucher_no = {} and {} > 0 limit 1""".format(
-					dr_or_cr, dr_or_cr, "%s", "%s", "%s", dr_or_cr
-				),
-				(d.diff, d.voucher_type, d.voucher_no),
-			)
+	entry = frappe.qb.DocType("GL Entry")
+	for voucher in vouchers:
+		amount = entry.credit if voucher.voucher_type == "Sales Invoice" else entry.debit
+		matching = (
+			frappe.qb.from_(entry)
+			.select(entry.name)
+			.where((entry.voucher_type == voucher.voucher_type) & (entry.voucher_no == voucher.voucher_no))
+			.where(amount > 0)
+			.orderby(entry.creation, entry.name)
+			.limit(1)
+			.for_update()
+		).run(pluck=True)
+		if matching:
+			frappe.qb.update(entry).set(amount, amount + voucher.diff).where(entry.name == matching[0]).run()
 
 
 def get_currency_precision():
@@ -2563,8 +2566,8 @@ class QueryPaymentLedger:
 				.where(Criterion.all(self.dimensions_filter))
 				.where(Criterion.all(self.voucher_posting_date))
 				.groupby(ple.against_voucher_type, ple.against_voucher_no, ple.party_type, ple.party)
-				.orderby(ple.invoice_date, ple.voucher_no)
-				.having(qb.Field("amount_in_account_currency") > 0)
+				.orderby(qb.Field("invoice_date"), ple.against_voucher_no)
+				.having(Sum(ple.amount_in_account_currency) > 0)
 				.limit(self.limit)
 				.run()
 			)
@@ -2583,20 +2586,22 @@ class QueryPaymentLedger:
 				ple.voucher_no,
 				ple.party_type,
 				ple.party,
-				ple.posting_date,
-				ple.due_date,
+				Max(ple.posting_date).as_("posting_date"),
+				Max(ple.due_date).as_("due_date"),
 				ple.account_currency.as_("currency"),
-				ple.cost_center.as_("cost_center"),
+				Max(ple.cost_center).as_("cost_center"),
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
-				ple.remarks,
+				Max(ple.remarks).as_("remarks"),
 			)
 			.where(ple.delinked == 0)
 			.where(Criterion.all(filter_on_voucher_no))
 			.where(Criterion.all(self.common_filter))
 			.where(Criterion.all(self.dimensions_filter))
 			.where(Criterion.all(self.voucher_posting_date))
-			.groupby(ple.voucher_type, ple.voucher_no, ple.party_type, ple.party)
+			.groupby(
+				ple.account, ple.account_currency, ple.voucher_type, ple.voucher_no, ple.party_type, ple.party
+			)
 		)
 
 		# build query for voucher outstanding
@@ -2608,16 +2613,13 @@ class QueryPaymentLedger:
 				ple.against_voucher_no.as_("voucher_no"),
 				ple.party_type,
 				ple.party,
-				ple.posting_date,
-				ple.due_date,
-				ple.account_currency.as_("currency"),
 				Sum(ple.amount).as_("amount"),
 				Sum(ple.amount_in_account_currency).as_("amount_in_account_currency"),
 			)
 			.where(ple.delinked == 0)
 			.where(Criterion.all(filter_on_against_voucher_no))
 			.where(Criterion.all(self.common_filter))
-			.groupby(ple.against_voucher_type, ple.against_voucher_no, ple.party_type, ple.party)
+			.groupby(ple.account, ple.against_voucher_type, ple.against_voucher_no, ple.party_type, ple.party)
 		)
 
 		# build CTE for combining voucher amount and outstanding
@@ -2661,15 +2663,15 @@ class QueryPaymentLedger:
 		# only fetch invoices
 		if self.get_invoices:
 			self.cte_query_voucher_amount_and_outstanding = (
-				self.cte_query_voucher_amount_and_outstanding.having(
-					qb.Field("outstanding_in_account_currency") > 0
+				self.cte_query_voucher_amount_and_outstanding.where(
+					Table("outstanding").amount_in_account_currency > 0
 				)
 			)
 		# only fetch payments
 		elif self.get_payments:
 			self.cte_query_voucher_amount_and_outstanding = (
-				self.cte_query_voucher_amount_and_outstanding.having(
-					qb.Field("outstanding_in_account_currency") < 0
+				self.cte_query_voucher_amount_and_outstanding.where(
+					Table("outstanding").amount_in_account_currency < 0
 				)
 			)
 
