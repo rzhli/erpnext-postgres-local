@@ -1,8 +1,7 @@
 import frappe
 from frappe import qb
-from frappe.query_builder import CustomFunction
 from frappe.query_builder.custom import ConstantColumn
-from frappe.query_builder.functions import Count, IfNull
+from frappe.query_builder.functions import Count, IfNull, NullIf
 from frappe.utils import flt
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
@@ -111,7 +110,6 @@ def execute():
 
 		gl = qb.DocType("GL Entry")
 		account = qb.DocType("Account")
-		ifelse = CustomFunction("IF", ["condition", "then", "else"])
 
 		# Get Records Count
 		relavant_accounts = (
@@ -141,10 +139,9 @@ def execute():
 			last_name = None
 
 			while True:
+				where_clause = gl.account.isin(accounts) & (gl.is_cancelled == 0)
 				if last_name:
-					where_clause = gl.name.gt(last_name) & gl.account.isin(accounts) & gl.is_cancelled == 0
-				else:
-					where_clause = gl.account.isin(accounts) & gl.is_cancelled == 0
+					where_clause &= gl.name.gt(last_name)
 
 				gl_entries = (
 					qb.from_(gl)
@@ -152,12 +149,10 @@ def execute():
 						gl.star,
 						ConstantColumn(1).as_("docstatus"),
 						IfNull(
-							ifelse(gl.against_voucher_type == "", None, gl.against_voucher_type),
+							NullIf(gl.against_voucher_type, ""),
 							gl.voucher_type,
 						).as_("against_voucher_type"),
-						IfNull(ifelse(gl.against_voucher == "", None, gl.against_voucher), gl.voucher_no).as_(
-							"against_voucher_no"
-						),
+						IfNull(NullIf(gl.against_voucher, ""), gl.voucher_no).as_("against_voucher_no"),
 					)
 					.where(where_clause)
 					.orderby(gl.name)

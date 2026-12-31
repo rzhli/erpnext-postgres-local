@@ -19,10 +19,12 @@ def execute():
 
 	companies = frappe.get_all("Company")
 	if len(companies) > 1:
-		frappe.db.sql(
-			""" UPDATE `tabItem Default`, `tabItem`
-			SET `tabItem Default`.default_supplier = `tabItem`.default_supplier
-			WHERE
-				`tabItem Default`.parent = `tabItem`.name and `tabItem Default`.default_supplier is null
-				and `tabItem`.default_supplier is not null and `tabItem`.default_supplier != '' """
-		)
+		defaults = frappe.qb.DocType("Item Default")
+		item = frappe.qb.DocType("Item")
+		(
+			frappe.qb.update(defaults)
+			.join(item)
+			.on(defaults.parent == item.name)
+			.set(defaults.default_supplier, item.default_supplier)
+			.where(defaults.default_supplier.isnull() & (item.default_supplier != ""))
+		).run()

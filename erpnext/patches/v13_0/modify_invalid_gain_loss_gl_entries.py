@@ -16,7 +16,7 @@ def execute():
 		where
 			ref_exchange_rate = 1
 			and docstatus = 1
-			and ifnull(exchange_gain_loss, 0) != 0
+			and coalesce(exchange_gain_loss, 0) != 0
 		group by
 			parent
 	""",
@@ -32,7 +32,7 @@ def execute():
 		where
 			ref_exchange_rate = 1
 			and docstatus = 1
-			and ifnull(exchange_gain_loss, 0) != 0
+			and coalesce(exchange_gain_loss, 0) != 0
 		group by
 			parent
 	""",

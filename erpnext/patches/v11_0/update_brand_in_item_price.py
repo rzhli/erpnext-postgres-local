@@ -8,11 +8,12 @@ import frappe
 def execute():
 	frappe.reload_doc("stock", "doctype", "item_price")
 
-	frappe.db.sql(
-		""" update `tabItem Price`, `tabItem`
-		set
-			`tabItem Price`.brand = `tabItem`.brand
-		where
-			`tabItem Price`.item_code = `tabItem`.name
-			and `tabItem`.brand is not null and `tabItem`.brand != ''"""
-	)
+	price = frappe.qb.DocType("Item Price")
+	item = frappe.qb.DocType("Item")
+	(
+		frappe.qb.update(price)
+		.join(item)
+		.on(price.item_code == item.name)
+		.set(price.brand, item.brand)
+		.where(item.brand != "")
+	).run()

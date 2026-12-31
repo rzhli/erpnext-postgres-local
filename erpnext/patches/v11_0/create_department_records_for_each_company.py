@@ -47,55 +47,26 @@ def execute():
 
 
 def update_records(doctype, comp_dict):
-	when_then = []
-	for company in comp_dict:
-		records = comp_dict[company]
-
-		for department in records:
-			when_then.append(
-				f"""
-				WHEN company = "{company}" and department = "{department}"
-				THEN "{records[department]}"
-			"""
-			)
-
-	if not when_then:
-		return
-
-	frappe.db.sql(
-		"""
-		update
-			`tab{}`
-		set
-			department = CASE {} END
-	""".format(doctype, " ".join(when_then))
-	)
+	_update_departments(doctype, "company", comp_dict)
 
 
 def update_instructors(comp_dict):
-	when_then = []
-	emp_details = frappe.get_all("Employee", fields=["name", "company"])
-
-	for employee in emp_details:
-		records = comp_dict[employee.company] if employee.company else []
-
-		for department in records:
-			when_then.append(
-				f"""
-				WHEN employee = "{employee.name}" and department = "{department}"
-				THEN "{records[department]}"
-			"""
-			)
-
-	if not when_then:
-		return
-
-	frappe.db.sql(
-		"""
-		update
-			`tabInstructor`
-		set
-			department = CASE %s END
-	"""
-		% (" ".join(when_then))
+	employees = frappe.get_all("Employee", fields=["name", "company"])
+	_update_departments(
+		"Instructor", "employee", {row.name: comp_dict.get(row.company, {}) for row in employees}
 	)
+
+
+def _update_departments(doctype, key, mappings):
+	from frappe.query_builder import Case
+
+	table = frappe.qb.DocType(doctype)
+	department = Case()
+	has_updates = False
+	for owner, records in mappings.items():
+		for old_name, new_name in records.items():
+			department = department.when((table[key] == owner) & (table.department == old_name), new_name)
+			has_updates = True
+
+	if has_updates:
+		frappe.qb.update(table).set(table.department, department.else_(table.department)).run()

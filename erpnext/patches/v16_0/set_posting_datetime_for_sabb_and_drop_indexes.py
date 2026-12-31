@@ -1,5 +1,5 @@
-import click
 import frappe
+from frappe.database.utils import drop_index_if_exists
 
 BATCH_SIZE = 10000
 
@@ -44,11 +44,4 @@ def drop_indexes():
 	index_list = ["voucher_no_index", "item_code_index", "warehouse_index", "company_index"]
 
 	for index in index_list:
-		if not frappe.db.has_index(table, index):
-			continue
-
-		try:
-			frappe.db.sql_ddl(f"ALTER TABLE `{table}` DROP INDEX `{index}`")
-			click.echo(f"✓ dropped {index} index from {table}")
-		except Exception:
-			frappe.log_error("Failed to drop index")
+		drop_index_if_exists(table, index)

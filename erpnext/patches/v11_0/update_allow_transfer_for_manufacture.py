@@ -9,18 +9,18 @@ def execute():
 	frappe.reload_doc("stock", "doctype", "item")
 	frappe.db.sql(
 		""" update `tabItem` set include_item_in_manufacturing = 1
-		where ifnull(is_stock_item, 0) = 1"""
+		where coalesce(is_stock_item, 0) = 1"""
 	)
 
 	for doctype in ["BOM Item", "Work Order Item", "BOM Explosion Item"]:
 		frappe.reload_doc("manufacturing", "doctype", frappe.scrub(doctype))
 
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- formats table or column names, or fixed conditions
-		frappe.db.sql(
-			f""" update `tab{doctype}` child, tabItem item
-			set
-				child.include_item_in_manufacturing = 1
-			where
-				child.item_code = item.name and ifnull(item.is_stock_item, 0) = 1
-		"""
-		)
+		component = frappe.qb.DocType(doctype)
+		item = frappe.qb.DocType("Item")
+		(
+			frappe.qb.update(component)
+			.join(item)
+			.on(component.item_code == item.name)
+			.set(component.include_item_in_manufacturing, 1)
+			.where(item.is_stock_item == 1)
+		).run()

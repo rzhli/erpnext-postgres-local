@@ -6,5 +6,5 @@ def execute():
 
 	frappe.db.sql(
 		""" UPDATE `tabPricing Rule` SET price_or_product_discount = 'Price'
-		WHERE ifnull(price_or_product_discount,'') = '' """
+		WHERE coalesce(price_or_product_discount,'') = '' """
 	)

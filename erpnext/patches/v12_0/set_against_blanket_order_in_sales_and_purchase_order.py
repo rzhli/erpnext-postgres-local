@@ -11,6 +11,6 @@ def execute():
 			f"""
 			UPDATE `tab{doctype}`
 			SET against_blanket_order = 1
-			WHERE ifnull(blanket_order, '') != ''
+			WHERE coalesce(blanket_order, '') != ''
 		"""
 		)

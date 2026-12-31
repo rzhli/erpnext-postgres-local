@@ -8,6 +8,6 @@ def execute():
 		UPDATE
 			`tabLead`
 		SET
-			title = IF(organization_lead = 1, company_name, lead_name)
+			title = CASE WHEN organization_lead = 1 THEN company_name ELSE lead_name END
 	"""
 	)

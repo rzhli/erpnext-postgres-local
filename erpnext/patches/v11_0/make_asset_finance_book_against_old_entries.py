@@ -14,10 +14,14 @@ def execute():
 	frappe.reload_doc("assets", "doctype", "asset_category_account")
 
 	if frappe.db.has_column("Asset", "warehouse"):
-		frappe.db.sql(
-			""" update `tabAsset` ast, `tabWarehouse` wh
-			set ast.location = wh.warehouse_name where ast.warehouse = wh.name"""
-		)
+		asset = frappe.qb.DocType("Asset")
+		warehouse = frappe.qb.DocType("Warehouse")
+		(
+			frappe.qb.update(asset)
+			.join(warehouse)
+			.on(asset.warehouse == warehouse.name)
+			.set(asset.location, warehouse.warehouse_name)
+		).run()
 
 		for d in frappe.get_all("Asset"):
 			doc = frappe.get_doc("Asset", d.name)
@@ -36,10 +40,15 @@ def execute():
 
 				fb.db_update()
 
-		frappe.db.sql(
-			""" update `tabDepreciation Schedule` ds, `tabAsset` ast
-			set ds.depreciation_method = ast.depreciation_method, ds.finance_book_id = 1 where ds.parent = ast.name """
-		)
+		schedule = frappe.qb.DocType("Depreciation Schedule")
+		asset = frappe.qb.DocType("Asset")
+		(
+			frappe.qb.update(schedule)
+			.join(asset)
+			.on(schedule.parent == asset.name)
+			.set(schedule.depreciation_method, asset.depreciation_method)
+			.set(schedule.finance_book_id, 1)
+		).run()
 
 		for category in frappe.get_all("Asset Category"):
 			asset_category_doc = frappe.get_doc("Asset Category", category)

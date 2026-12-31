@@ -13,6 +13,6 @@ def execute():
 			UPDATE
 				`tabPayment Schedule` ps
 			SET
-				ps.outstanding = (ps.payment_amount - ps.paid_amount)
+				outstanding = (ps.payment_amount - ps.paid_amount)
 		"""
 		)

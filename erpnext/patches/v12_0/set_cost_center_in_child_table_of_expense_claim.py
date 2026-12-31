@@ -3,10 +3,11 @@ import frappe
 
 def execute():
 	frappe.reload_doc("hr", "doctype", "expense_claim_detail")
-	frappe.db.sql(
-		"""
-		UPDATE `tabExpense Claim Detail` child, `tabExpense Claim` par
-		SET child.cost_center = par.cost_center
-		WHERE child.parent = par.name
-	"""
-	)
+	detail = frappe.qb.DocType("Expense Claim Detail")
+	claim = frappe.qb.DocType("Expense Claim")
+	(
+		frappe.qb.update(detail)
+		.join(claim)
+		.on(detail.parent == claim.name)
+		.set(detail.cost_center, claim.cost_center)
+	).run()

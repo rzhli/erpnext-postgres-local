@@ -5,19 +5,23 @@ def execute():
 	frappe.reload_doc("stock", "doctype", "material_request_item")
 	frappe.reload_doc("selling", "doctype", "sales_order_item")
 
-	for doctype in ["Sales Order", "Material Request"]:
-		condition = " and child_doc.stock_qty > child_doc.produced_qty and ROUND(doc.per_delivered, 2) < 100"
-		if doctype == "Material Request":
-			condition = " and doc.per_ordered < 100 and doc.material_request_type = 'Manufacture'"
+	from frappe.query_builder.functions import Round
 
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- formats table or column names, or fixed conditions
-		frappe.db.sql(
-			f""" UPDATE `tab{doctype}` as doc, `tab{doctype} Item` as child_doc, tabItem as item
-			SET
-				child_doc.bom_no = item.default_bom
-			WHERE
-				child_doc.item_code = item.name and child_doc.docstatus < 2
-				and child_doc.parent = doc.name
-				and item.default_bom is not null and item.default_bom != '' {condition}
-		"""
-		)
+	item = frappe.qb.DocType("Item")
+	for doctype in ["Sales Order", "Material Request"]:
+		parent = frappe.qb.DocType(doctype)
+		child = frappe.qb.DocType(f"{doctype} Item")
+		if doctype == "Material Request":
+			condition = (parent.per_ordered < 100) & (parent.material_request_type == "Manufacture")
+		else:
+			condition = (child.stock_qty > child.produced_qty) & (Round(parent.per_delivered, 2) < 100)
+
+		(
+			frappe.qb.update(child)
+			.join(parent)
+			.on(child.parent == parent.name)
+			.join(item)
+			.on(child.item_code == item.name)
+			.set(child.bom_no, item.default_bom)
+			.where((child.docstatus < 2) & (item.default_bom != "") & condition)
+		).run()

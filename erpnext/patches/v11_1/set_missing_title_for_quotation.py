@@ -3,29 +3,19 @@ import frappe
 
 def execute():
 	frappe.reload_doctype("Quotation")
-	# update customer_name from Customer document if quotation_to is set to Customer
-	frappe.db.sql(
-		"""
-		update tabQuotation, tabCustomer
-		set
-			tabQuotation.customer_name = tabCustomer.customer_name,
-		where
-			tabQuotation.customer_name is null
-			and tabQuotation.party_name = tabCustomer.name
-			and tabQuotation.quotation_to = 'Customer'
-	"""
-	)
+	from frappe.query_builder.functions import Coalesce, NullIf
 
-	# update customer_name from Lead document if quotation_to is set to Lead
-
-	frappe.db.sql(
-		"""
-		update tabQuotation, tabLead
-		set
-			tabQuotation.customer_name =  case when ifnull(tabLead.company_name, '') != '' then tabLead.company_name else tabLead.lead_name end,
-		where
-			tabQuotation.customer_name is null
-			and tabQuotation.party_name = tabLead.name
-			and tabQuotation.quotation_to = 'Lead'
-	"""
-	)
+	quotation = frappe.qb.DocType("Quotation")
+	customer = frappe.qb.DocType("Customer")
+	lead = frappe.qb.DocType("Lead")
+	for party_type, party, title in (
+		("Customer", customer, customer.customer_name),
+		("Lead", lead, Coalesce(NullIf(lead.company_name, ""), lead.lead_name)),
+	):
+		(
+			frappe.qb.update(quotation)
+			.join(party)
+			.on(quotation.party_name == party.name)
+			.set(quotation.customer_name, title)
+			.where(quotation.customer_name.isnull() & (quotation.quotation_to == party_type))
+		).run()

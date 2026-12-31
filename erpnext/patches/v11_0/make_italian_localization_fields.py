@@ -25,20 +25,21 @@ def execute():
 	if condition:
 		condition = f"state_code = (case state {condition} end),"
 
-	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- values are escaped
 	frappe.db.sql(
 		f"""
-		UPDATE tabAddress set {condition} country_code = UPPER(ifnull((select code
+		UPDATE `tabAddress` set {condition} country_code = UPPER(coalesce((select code
 			from `tabCountry` where name = `tabAddress`.country), ''))
 			where country_code is null and state_code is null
 	"""
 	)
 
-	frappe.db.sql(
-		"""
-		UPDATE `tabSales Invoice Item` si, `tabSales Order` so
-			set si.customer_po_no = so.po_no, si.customer_po_date = so.po_date
-		WHERE
-			si.sales_order = so.name and so.po_no is not null
-	"""
-	)
+	invoice_item = frappe.qb.DocType("Sales Invoice Item")
+	order = frappe.qb.DocType("Sales Order")
+	(
+		frappe.qb.update(invoice_item)
+		.join(order)
+		.on(invoice_item.sales_order == order.name)
+		.set(invoice_item.customer_po_no, order.po_no)
+		.set(invoice_item.customer_po_date, order.po_date)
+		.where(order.po_no.isnotnull())
+	).run()

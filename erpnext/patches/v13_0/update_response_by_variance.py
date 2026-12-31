@@ -6,49 +6,24 @@ import frappe
 
 
 def execute():
-	if frappe.db.exists("DocType", "Issue") and frappe.db.count("Issue"):
-		invalid_issues = frappe.get_all(
-			"Issue",
-			{"first_responded_on": ["is", "set"], "response_by_variance": ["<", 0]},
-			[
-				"name",
-				"response_by_variance",
-				"timestampdiff(Second, `first_responded_on`, `response_by`) as variance",
-			],
-		)
+	if not frappe.db.exists("DocType", "Issue"):
+		return
 
-		# issues which has response_by_variance set as -ve
-		# but diff between first_responded_on & response_by is +ve i.e SLA isn't failed
-		invalid_issues = [d for d in invalid_issues if d.get("variance") > 0]
+	issue_table = frappe.qb.DocType("Issue")
+	for actual, deadline, variance in (
+		("first_responded_on", "response_by", "response_by_variance"),
+		("resolution_date", "resolution_by", "resolution_by_variance"),
+	):
+		if not frappe.db.has_column("Issue", variance):
+			continue
 
-		for issue in invalid_issues:
-			frappe.db.set_value(
-				"Issue",
-				issue.get("name"),
-				"response_by_variance",
-				issue.get("variance"),
-				update_modified=False,
-			)
-
-		invalid_issues = frappe.get_all(
-			"Issue",
-			{"resolution_date": ["is", "set"], "resolution_by_variance": ["<", 0]},
-			[
-				"name",
-				"resolution_by_variance",
-				"timestampdiff(Second, `resolution_date`, `resolution_by`) as variance",
-			],
-		)
-
-		# issues which has resolution_by_variance set as -ve
-		# but diff between resolution_date & resolution_by is +ve i.e SLA isn't failed
-		invalid_issues = [d for d in invalid_issues if d.get("variance") > 0]
-
-		for issue in invalid_issues:
-			frappe.db.set_value(
-				"Issue",
-				issue.get("name"),
-				"resolution_by_variance",
-				issue.get("variance"),
-				update_modified=False,
-			)
+		issues = (
+			frappe.qb.from_(issue_table)
+			.select(issue_table.name, issue_table[actual], issue_table[deadline])
+			.where(issue_table[actual].isnotnull() & issue_table[deadline].isnotnull())
+			.where(issue_table[variance] < 0)
+		).run(as_dict=True)
+		for issue in issues:
+			seconds = int(frappe.utils.time_diff_in_seconds(issue[deadline], issue[actual]))
+			if seconds > 0:
+				frappe.db.set_value("Issue", issue.name, variance, seconds, update_modified=False)

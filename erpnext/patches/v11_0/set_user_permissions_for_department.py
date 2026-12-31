@@ -10,8 +10,8 @@ def execute():
 	for d in user_permissions:
 		user_permission = frappe.get_doc("User Permission", d.name)
 		for new_dept in frappe.db.sql(
-			"""select name from tabDepartment
-            where ifnull(company, '') != '' and department_name=%s""",
+			"""select name from `tabDepartment`
+            where coalesce(company, '') != '' and department_name=%s""",
 			d.for_value,
 		):
 			try:
@@ -22,4 +22,4 @@ def execute():
 				pass
 
 	frappe.reload_doc("hr", "doctype", "department")
-	frappe.db.sql("update tabDepartment set disabled=1 where ifnull(company, '') = ''")
+	frappe.db.sql("update `tabDepartment` set disabled=1 where coalesce(company, '') = ''")

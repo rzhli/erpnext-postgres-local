@@ -2,14 +2,12 @@ import frappe
 
 
 def execute():
-	frappe.db.sql(
-		"""
-		UPDATE
-			`tabWork Order Item`, `tabItem`
-		SET
-			`tabWork Order Item`.stock_uom = `tabItem`.stock_uom
-		WHERE
-			`tabWork Order Item`.item_code = `tabItem`.name
-			AND `tabWork Order Item`.docstatus = 1
-	"""
-	)
+	component = frappe.qb.DocType("Work Order Item")
+	item = frappe.qb.DocType("Item")
+	(
+		frappe.qb.update(component)
+		.join(item)
+		.on(component.item_code == item.name)
+		.set(component.stock_uom, item.stock_uom)
+		.where(component.docstatus == 1)
+	).run()

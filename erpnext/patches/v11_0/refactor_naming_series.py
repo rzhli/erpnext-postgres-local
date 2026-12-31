@@ -124,7 +124,7 @@ def get_series():
 
 def get_series_to_preserve(doctype):
 	series_to_preserve = frappe.db.sql_list(
-		f"""select distinct naming_series from `tab{doctype}` where ifnull(naming_series, '') != ''"""
+		f"""select distinct naming_series from `tab{doctype}` where coalesce(naming_series, '') != ''"""
 	)
 	series_to_preserve.sort()
 	return series_to_preserve

@@ -10,13 +10,16 @@ def execute():
 	frappe.db.set_single_value("Buying Settings", "backflush_raw_materials_of_subcontract_based_on", "BOM")
 
 	frappe.reload_doc("stock", "doctype", "stock_entry_detail")
-	frappe.db.sql(
-		""" update `tabStock Entry Detail` as sed,
-		`tabStock Entry` as se, `tabPurchase Order Item Supplied` as pois
-		set
-			sed.subcontracted_item = pois.main_item_code
-		where
-			se.purpose = 'Send to Subcontractor' and sed.parent = se.name
-			and pois.rm_item_code = sed.item_code and se.docstatus = 1
-			and pois.parenttype = 'Purchase Order'"""
-	)
+	detail = frappe.qb.DocType("Stock Entry Detail")
+	entry = frappe.qb.DocType("Stock Entry")
+	supplied = frappe.qb.DocType("Purchase Order Item Supplied")
+	(
+		frappe.qb.update(detail)
+		.join(entry)
+		.on(detail.parent == entry.name)
+		.join(supplied)
+		.on(supplied.rm_item_code == detail.item_code)
+		.set(detail.subcontracted_item, supplied.main_item_code)
+		.where((entry.purpose == "Send to Subcontractor") & (entry.docstatus == 1))
+		.where(supplied.parenttype == "Purchase Order")
+	).run()

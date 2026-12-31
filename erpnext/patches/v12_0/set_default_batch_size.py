@@ -10,7 +10,7 @@ def execute():
         UPDATE
             `tabBOM Operation` bo
         SET
-            bo.batch_size = 1
+            batch_size = 1
     """
 	)
 	frappe.db.sql(
@@ -18,6 +18,6 @@ def execute():
         UPDATE
             `tabWork Order Operation` wop
         SET
-            wop.batch_size = 1
+            batch_size = 1
     """
 	)

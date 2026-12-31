@@ -30,7 +30,7 @@ def delete_and_patch_duplicate_bins():
 		GROUP BY
 			item_code, warehouse
 		HAVING
-			bin_count > 1
+			COUNT(*) > 1
 	""",
 		as_dict=1,
 	)

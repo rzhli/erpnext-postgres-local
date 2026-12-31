@@ -15,7 +15,7 @@ def execute():
 
 	frappe.db.sql(
 		"""UPDATE `tabLoyalty Point Entry` lpe
-		SET lpe.`invoice_type` = 'Sales Invoice', lpe.`invoice` = lpe.`sales_invoice`
+		SET `invoice_type` = 'Sales Invoice', `invoice` = lpe.`sales_invoice`
 		WHERE lpe.`sales_invoice` IS NOT NULL
 		AND (lpe.`invoice` IS NULL OR lpe.`invoice` = '')"""
 	)

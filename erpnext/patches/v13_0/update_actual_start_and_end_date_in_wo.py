@@ -32,11 +32,13 @@ def execute():
 				add_to_date(doc.planned_start_date, minutes=doc.lead_time)
 				doc.db_set("planned_end_date", doc.actual_start_date, update_modified=False)
 
-	frappe.db.sql(
-		""" UPDATE `tabJob Card` as jc, `tabWork Order` as wo
-		SET
-			jc.production_item = wo.production_item, jc.item_name = wo.item_name
-		WHERE
-			jc.work_order = wo.name and IFNULL(jc.production_item, "") = ""
-	"""
-	)
+	card = frappe.qb.DocType("Job Card")
+	work_order = frappe.qb.DocType("Work Order")
+	(
+		frappe.qb.update(card)
+		.join(work_order)
+		.on(card.work_order == work_order.name)
+		.set(card.production_item, work_order.production_item)
+		.set(card.item_name, work_order.item_name)
+		.where(card.production_item.isnull() | (card.production_item == ""))
+	).run()

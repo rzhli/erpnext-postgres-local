@@ -10,9 +10,12 @@ def execute():
 	frappe.reload_doc("accounts", "doctype", "bank")
 
 	if frappe.db.has_column("Bank", "branch_code") and frappe.db.has_column("Bank Account", "branch_code"):
-		frappe.db.sql(
-			"""UPDATE `tabBank` b, `tabBank Account` ba
-			SET ba.branch_code = b.branch_code
-			WHERE ba.bank = b.name AND
-			ifnull(b.branch_code, '') != '' AND ifnull(ba.branch_code, '') = ''"""
-		)
+		account = frappe.qb.DocType("Bank Account")
+		bank = frappe.qb.DocType("Bank")
+		(
+			frappe.qb.update(account)
+			.join(bank)
+			.on(account.bank == bank.name)
+			.set(account.branch_code, bank.branch_code)
+			.where((bank.branch_code != "") & (account.branch_code.isnull() | (account.branch_code == "")))
+		).run()

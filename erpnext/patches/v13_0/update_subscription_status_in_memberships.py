@@ -7,6 +7,6 @@ def execute():
 
 		if frappe.db.has_column("Member", "subscription_activated"):
 			frappe.db.sql(
-				'UPDATE `tabMember` SET subscription_status = "Active" WHERE subscription_activated = 1'
+				"UPDATE `tabMember` SET subscription_status = 'Active' WHERE subscription_activated = 1"
 			)
 			frappe.db.sql_ddl("ALTER table `tabMember` DROP COLUMN subscription_activated")

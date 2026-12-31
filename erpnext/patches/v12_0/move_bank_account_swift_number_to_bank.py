@@ -10,12 +10,14 @@ def execute():
 		and frappe.db.has_column("Bank Account", "swift_number")
 	):
 		try:
-			frappe.db.sql(
-				"""
-				UPDATE `tabBank` b, `tabBank Account` ba
-				SET b.swift_number = ba.swift_number WHERE b.name = ba.bank
-			"""
-			)
+			bank = frappe.qb.DocType("Bank")
+			account = frappe.qb.DocType("Bank Account")
+			(
+				frappe.qb.update(bank)
+				.join(account)
+				.on(bank.name == account.bank)
+				.set(bank.swift_number, account.swift_number)
+			).run()
 		except Exception:
 			frappe.log_error("Bank to Bank Account patch migration failed")
 

@@ -15,6 +15,6 @@ def set_payment_channel_as_email():
 	frappe.db.sql(
 		"""
 		UPDATE `tabPayment Gateway Account`
-		SET `payment_channel` = "Email"
+		SET `payment_channel` = 'Email'
 	"""
 	)

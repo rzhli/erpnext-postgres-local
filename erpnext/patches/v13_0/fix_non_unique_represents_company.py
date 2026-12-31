@@ -4,7 +4,7 @@ import frappe
 def execute():
 	frappe.db.sql(
 		"""
-		update tabCustomer
+		update `tabCustomer`
 		set represents_company = NULL
 		where represents_company = ''
 	"""

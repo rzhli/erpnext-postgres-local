@@ -8,16 +8,16 @@ def execute():
 	frappe.reload_doc("manufacturing", "doctype", "bom")
 	frappe.reload_doc("manufacturing", "doctype", "bom_item")
 
-	frappe.db.sql(
-		""" UPDATE `tabBOM`, `tabPrice List`
-		SET
-			`tabBOM`.price_list_currency = `tabPrice List`.currency,
-			`tabBOM`.plc_conversion_rate = 1.0
-		WHERE
-			`tabBOM`.buying_price_list = `tabPrice List`.name AND `tabBOM`.docstatus < 2
-			AND `tabBOM`.rm_cost_as_per = 'Price List'
-	"""
-	)
+	bom_table = frappe.qb.DocType("BOM")
+	price_list = frappe.qb.DocType("Price List")
+	(
+		frappe.qb.update(bom_table)
+		.join(price_list)
+		.on(bom_table.buying_price_list == price_list.name)
+		.set(bom_table.price_list_currency, price_list.currency)
+		.set(bom_table.plc_conversion_rate, 1.0)
+		.where((bom_table.docstatus < 2) & (bom_table.rm_cost_as_per == "Price List"))
+	).run()
 
 	for d in frappe.db.sql(
 		"""

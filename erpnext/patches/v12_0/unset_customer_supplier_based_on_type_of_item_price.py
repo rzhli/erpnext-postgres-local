@@ -7,24 +7,18 @@ def execute():
 	based on selling and buying values
 	"""
 
-	# update for selling
-	frappe.db.sql(
-		"""UPDATE `tabItem Price` ip, `tabPrice List` pl
-        SET ip.`reference` = ip.`customer`, ip.`supplier` = NULL
-        WHERE ip.`selling` = 1
-        AND ip.`buying` = 0
-        AND (ip.`supplier` IS NOT NULL OR ip.`supplier` = '')
-        AND ip.`price_list` = pl.`name`
-        AND pl.`enabled` = 1"""
-	)
-
-	# update for buying
-	frappe.db.sql(
-		"""UPDATE `tabItem Price` ip, `tabPrice List` pl
-        SET ip.`reference` = ip.`supplier`, ip.`customer` = NULL
-        WHERE ip.`selling` = 0
-        AND ip.`buying` = 1
-        AND (ip.`customer` IS NOT NULL OR ip.`customer` = '')
-        AND ip.`price_list` = pl.`name`
-        AND pl.`enabled` = 1"""
-	)
+	price = frappe.qb.DocType("Item Price")
+	price_list = frappe.qb.DocType("Price List")
+	for selling, reference, other in (
+		(1, price.customer, price.supplier),
+		(0, price.supplier, price.customer),
+	):
+		(
+			frappe.qb.update(price)
+			.join(price_list)
+			.on(price.price_list == price_list.name)
+			.set(price.reference, reference)
+			.set(other, None)
+			.where((price.selling == selling) & (price.buying == 1 - selling))
+			.where(other.isnotnull() & (price_list.enabled == 1))
+		).run()

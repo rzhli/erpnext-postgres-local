@@ -19,7 +19,7 @@ def execute():
 				party_type = 'Customer',
 				party = customer,
 				sales_tax_template = tax_template
-			WHERE IFNULL(party,'') = ''
+			WHERE COALESCE(party,'') = ''
 		"""
 		)
 
@@ -27,7 +27,7 @@ def execute():
 		"""
 		UPDATE `tabSubscription Invoice`
 		SET document_type = 'Sales Invoice'
-		WHERE IFNULL(document_type, '') = ''
+		WHERE COALESCE(document_type, '') = ''
 	"""
 	)
 

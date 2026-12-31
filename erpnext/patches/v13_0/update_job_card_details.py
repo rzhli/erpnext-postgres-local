@@ -10,10 +10,12 @@ def execute():
 	frappe.reload_doc("manufacturing", "doctype", "job_card_item")
 	frappe.reload_doc("manufacturing", "doctype", "work_order_operation")
 
-	frappe.db.sql(
-		""" update `tabJob Card` jc, `tabWork Order Operation` wo
-		SET	jc.hour_rate =  wo.hour_rate
-		WHERE
-			jc.operation_id = wo.name and jc.docstatus < 2 and wo.hour_rate > 0
-	"""
-	)
+	card = frappe.qb.DocType("Job Card")
+	operation = frappe.qb.DocType("Work Order Operation")
+	(
+		frappe.qb.update(card)
+		.join(operation)
+		.on(card.operation_id == operation.name)
+		.set(card.hour_rate, operation.hour_rate)
+		.where((card.docstatus < 2) & (operation.hour_rate > 0))
+	).run()

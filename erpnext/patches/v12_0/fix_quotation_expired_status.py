@@ -17,7 +17,7 @@ def execute():
 
 	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- formats table or column names, or fixed conditions
 	frappe.db.sql(
-		f"""UPDATE `tabQuotation` qo SET qo.status = 'Expired' WHERE {cond} and exists({invalid_so_against_quo})"""
+		f"""UPDATE `tabQuotation` qo SET status = 'Expired' WHERE {cond} and exists({invalid_so_against_quo})"""
 	)
 
 	valid_so_against_quo = """
@@ -31,5 +31,5 @@ def execute():
 
 	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- formats table or column names, or fixed conditions
 	frappe.db.sql(
-		f"""UPDATE `tabQuotation` qo SET qo.status = 'Closed' WHERE {cond} and exists({valid_so_against_quo})"""
+		f"""UPDATE `tabQuotation` qo SET status = 'Closed' WHERE {cond} and exists({valid_so_against_quo})"""
 	)

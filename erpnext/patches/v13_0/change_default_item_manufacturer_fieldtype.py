@@ -9,7 +9,6 @@ def execute():
 	(
 		frappe.qb.update(item)
 		.set(item.default_item_manufacturer, None)
-		.left_join(manufacturer)
-		.on(item.default_item_manufacturer == manufacturer.name)
-		.where(manufacturer.name.isnull() & item.default_item_manufacturer.isnotnull())
+		.where(item.default_item_manufacturer.isnotnull())
+		.where(item.default_item_manufacturer.notin(frappe.qb.from_(manufacturer).select(manufacturer.name)))
 	).run()

@@ -58,11 +58,12 @@ def add_gst_hsn_code_field():
 
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=True)
 
-	frappe.db.sql(
-		""" update `tabStock Entry Detail`, `tabItem`
-		SET
-			`tabStock Entry Detail`.gst_hsn_code = `tabItem`.gst_hsn_code
-		Where
-			`tabItem`.name = `tabStock Entry Detail`.item_code and `tabItem`.gst_hsn_code is not null
-	"""
-	)
+	detail = frappe.qb.DocType("Stock Entry Detail")
+	item = frappe.qb.DocType("Item")
+	(
+		frappe.qb.update(detail)
+		.join(item)
+		.on(item.name == detail.item_code)
+		.set(detail.gst_hsn_code, item.gst_hsn_code)
+		.where(item.gst_hsn_code.isnotnull())
+	).run()

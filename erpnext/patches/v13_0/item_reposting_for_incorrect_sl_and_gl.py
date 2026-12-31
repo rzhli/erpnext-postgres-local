@@ -23,6 +23,9 @@ def execute():
 	for module, doctype in doctypes_to_reload:
 		frappe.reload_doc(module, "doctype", doctype)
 
+	if not frappe.db.exists("Stock Ledger Entry", {}):
+		return
+
 	reposting_project_deployed_on = get_creation_time()
 	posting_date = getdate(reposting_project_deployed_on)
 	posting_time = get_time(reposting_project_deployed_on)
@@ -44,7 +47,7 @@ def execute():
 		WHERE
 			creation > %s
 			and is_cancelled = 0
-		ORDER BY timestamp(posting_date, posting_time) asc, creation asc
+		ORDER BY posting_date asc, posting_time asc, creation asc
 	""",
 		reposting_project_deployed_on,
 		as_dict=1,
@@ -87,6 +90,14 @@ def execute():
 
 
 def get_creation_time():
+	if frappe.db.db_type == "postgres":
+		if deployed_on := frappe.conf.get("reposting_project_deployed_on"):
+			return frappe.utils.get_datetime(deployed_on)
+		frappe.throw(
+			"PostgreSQL does not store table creation times. Set reposting_project_deployed_on "
+			"to the original Repost Item Valuation deployment timestamp before replaying this patch."
+		)
+
 	return frappe.db.sql(
 		""" SELECT create_time FROM
 		INFORMATION_SCHEMA.TABLES where TABLE_NAME = "tabRepost Item Valuation" """,

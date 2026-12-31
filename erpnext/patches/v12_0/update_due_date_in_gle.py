@@ -4,16 +4,21 @@ import frappe
 def execute():
 	frappe.reload_doc("accounts", "doctype", "gl_entry")
 
+	account = frappe.qb.DocType("Account")
+	accounts = (
+		frappe.qb.from_(account)
+		.select(account.name)
+		.where(account.account_type.isin(["Receivable", "Payable"]))
+	)
 	for doctype in ["Sales Invoice", "Purchase Invoice", "Journal Entry"]:
 		frappe.reload_doc("accounts", "doctype", frappe.scrub(doctype))
 
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- formats table or column names, or fixed conditions
-		frappe.db.sql(
-			f""" UPDATE `tabGL Entry`, `tab{doctype}`
-            SET
-                `tabGL Entry`.due_date = `tab{doctype}`.due_date
-            WHERE
-                `tabGL Entry`.voucher_no = `tab{doctype}`.name and `tabGL Entry`.party is not null
-                and `tabGL Entry`.voucher_type in ('Sales Invoice', 'Purchase Invoice', 'Journal Entry')
-                and `tabGL Entry`.account in (select name from `tabAccount` where account_type in ('Receivable', 'Payable'))"""
-		)
+		entry = frappe.qb.DocType("GL Entry")
+		voucher = frappe.qb.DocType(doctype)
+		(
+			frappe.qb.update(entry)
+			.join(voucher)
+			.on(entry.voucher_no == voucher.name)
+			.set(entry.due_date, voucher.due_date)
+			.where((entry.voucher_type == doctype) & entry.party.isnotnull() & entry.account.isin(accounts))
+		).run()

@@ -7,8 +7,8 @@ import frappe
 
 def execute():
 	frappe.db.sql(
-		"""update tabItem set variant_based_on = 'Item Attribute'
-		where ifnull(variant_based_on, '') = ''
-		and (has_variants=1 or ifnull(variant_of, '') != '')
+		"""update `tabItem` set variant_based_on = 'Item Attribute'
+		where coalesce(variant_based_on, '') = ''
+		and (has_variants=1 or coalesce(variant_of, '') != '')
 	"""
 	)
