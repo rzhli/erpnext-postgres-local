@@ -5,7 +5,6 @@
  "description": "Ask a customer to pay, by email with a payment link.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/payment-request",
- "engine": "InnoDB",
  "field_order": [
   "payment_request_type",
   "transaction_date",

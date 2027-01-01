@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/holiday-list",
- "engine": "InnoDB",
  "field_order": [
   "holiday_list_name",
   "from_date",

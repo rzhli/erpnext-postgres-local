@@ -4,7 +4,6 @@
  "creation": "2022-02-21 11:54:58.414784",
  "description": "A phone call made or received.",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "call_details_section",
   "id",

@@ -4,7 +4,6 @@
  "creation": "2016-12-26 11:26:51.508286",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "party_type",
   "account_type"

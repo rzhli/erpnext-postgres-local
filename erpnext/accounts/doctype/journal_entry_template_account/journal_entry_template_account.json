@@ -3,7 +3,6 @@
  "creation": "2020-04-09 01:48:42.783620",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "account",
   "party_type",

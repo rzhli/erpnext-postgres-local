@@ -4,7 +4,6 @@
  "creation": "2025-03-19 15:01:28.834774",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "sales_invoice",
   "posting_date",

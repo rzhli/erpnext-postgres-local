@@ -46,7 +46,6 @@ def execute(filters=None):
 
 
 def get_epoch_seconds(field: Field) -> Floor:
-	# PostgreSQL truncates UnixTimestamp to whole seconds while MariaDB keeps the fraction
 	return Floor(UnixTimestamp(field))
 
 

@@ -5,7 +5,6 @@
  "description": "Who answers incoming calls, and when.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "call_routing",
   "column_break_2",

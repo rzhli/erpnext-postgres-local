@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/workstation",
- "engine": "InnoDB",
  "field_order": [
   "dashboard_tab",
   "section_break_mqqv",

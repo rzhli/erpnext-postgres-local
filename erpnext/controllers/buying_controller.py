@@ -335,8 +335,6 @@ class BuyingController(SubcontractingController):
 			)
 			.groupby(delivered_row, entry.batch_no)
 		)
-		if frappe.db.db_type == "mariadb":
-			query = query.force_index("item_code_warehouse_posting_datetime_creation_index")
 
 		received_batch_qty = defaultdict(dict)
 		for reference, batch_no, qty in query.run():

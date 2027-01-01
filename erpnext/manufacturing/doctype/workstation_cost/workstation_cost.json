@@ -4,7 +4,6 @@
  "creation": "2025-08-17 16:43:13.542333",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "operating_component",
   "operating_cost"

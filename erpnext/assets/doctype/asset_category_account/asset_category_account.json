@@ -3,7 +3,6 @@
  "creation": "2016-03-07 15:55:18.806409",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "company_name",
   "fixed_asset_account",

@@ -9,7 +9,7 @@ from frappe import _
 from frappe.model.meta import get_field_precision
 from frappe.query_builder import Tuple
 from frappe.query_builder.functions import IfNull, Sum
-from frappe.utils import cint, cstr, flt, get_link_to_form, get_time, getdate, nowdate, nowtime
+from frappe.utils import cstr, flt, get_link_to_form, get_time, getdate, nowdate, nowtime
 
 import erpnext
 from erpnext import require_user_permission
@@ -345,15 +345,7 @@ def lock_bins(item_warehouses):
 	query, params = (
 		frappe.qb.from_(bin).select(bin.name).where(bin.name.isin(bin_names)).orderby(bin.name).for_update()
 	).walk()
-	frappe.db.sql(get_bin_lock_wait_clause() + query, params)
-
-
-def get_bin_lock_wait_clause():
-	if frappe.db.db_type != "mariadb":
-		return ""
-
-	timeout = cint(frappe.conf.bin_lock_wait_timeout) or BIN_LOCK_WAIT_TIMEOUT
-	return f"SET STATEMENT innodb_lock_wait_timeout={timeout} FOR "
+	frappe.db.sql(query, params)
 
 
 def _create_bin(item_code, warehouse):

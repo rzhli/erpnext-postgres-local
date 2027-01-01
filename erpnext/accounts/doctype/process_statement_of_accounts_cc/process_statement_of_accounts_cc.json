@@ -4,7 +4,6 @@
  "creation": "2024-12-11 12:10:04.654593",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "cc"
  ],

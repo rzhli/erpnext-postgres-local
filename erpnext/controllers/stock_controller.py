@@ -3237,9 +3237,6 @@ def future_sle_exists(args, sl_entries=None, for_update=False):
 		.groupby(sle.item_code, sle.warehouse)
 	)
 
-	if for_update and frappe.db.db_type == "mariadb":
-		query = query.force_index("item_code_warehouse_posting_datetime_creation_index").for_update()
-
 	data = query.run(as_dict=1)
 
 	if not for_update:

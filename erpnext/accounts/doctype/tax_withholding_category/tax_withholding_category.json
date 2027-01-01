@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/tax-withholding-category",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "category_details_section",
   "category_name",

@@ -4,7 +4,6 @@
  "autoname": "format:Process-PCV-{###}",
  "creation": "2025-09-25 15:44:03.534699",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "parent_pcv",
   "status",

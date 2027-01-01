@@ -3,7 +3,6 @@
  "creation": "2018-05-08 14:44:37.095570",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "finance_book",
   "depreciation_method",

@@ -8,7 +8,6 @@
  "description": "Stock set aside for a sales order or production.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "section_break_xt4m",
   "voucher_type",

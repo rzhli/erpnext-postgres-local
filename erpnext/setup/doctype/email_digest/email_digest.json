@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "document_type": "System",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/email-digest",
- "engine": "InnoDB",
  "field_order": [
   "settings",
   "column_break0",

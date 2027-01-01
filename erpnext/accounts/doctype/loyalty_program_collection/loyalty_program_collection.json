@@ -2,7 +2,6 @@
  "actions": [],
  "creation": "2018-01-23 06:56:37.163859",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "tier_name",
   "min_spent",

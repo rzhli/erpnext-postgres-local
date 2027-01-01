@@ -3,7 +3,6 @@
  "creation": "2021-05-06 16:19:22.040795",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "supplier_group"
  ],

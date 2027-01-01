@@ -5,7 +5,6 @@
  "description": "For the convenience of customers, these codes can be used in print formats like Invoices and Delivery Notes",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "customer_name",
   "customer_group",

@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/maintenance-schedule",
- "engine": "InnoDB",
  "field_order": [
   "customer_details",
   "naming_series",

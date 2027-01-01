@@ -273,55 +273,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		self.assertEqual(frappe.db.count("GL Entry", gl_filters), gl_count)
 		self.assertEqual(frappe.db.count("Account Closing Balance", balance_filters), balance_count)
 
-	def test_reject_duplicate_from_stale_transaction(self):
-		if frappe.db.db_type != "mariadb":
-			self.skipTest(
-				"MariaDB locking reads must see duplicates committed after the transaction snapshot"
-			)
-
-		ppcv = self.make_process_pcv()
-		ppcv.cancel()
-		pcv = self.pcv
-		duplicate = frappe.get_doc(doctype="Process Period Closing Voucher", parent_pcv=pcv.name)
-		# Allocate the name before the snapshot so naming-series locks cannot mask the duplicate check.
-		duplicate.set_new_name()
-		frappe.db.commit()  # nosemgrep
-		primary_connection = frappe.local.db
-		frappe.connect()
-		secondary_connection = frappe.local.db
-		try:
-			# Establish the second request's snapshot before the first request creates its voucher.
-			frappe.get_doc(pcv.doctype, pcv.name)
-			frappe.local.db = primary_connection
-			with patch.object(ProcessPeriodClosingVoucher, "get_dates", return_value=[get_datetime(today())]):
-				frappe.get_doc(doctype="Process Period Closing Voucher", parent_pcv=pcv.name).insert()
-			frappe.db.commit()  # nosemgrep
-
-			frappe.local.db = secondary_connection
-			# Snapshot isolation can reject the locking read instead of returning the committed duplicate.
-			with self.assertRaisesRegex(
-				(frappe.ValidationError, frappe.QueryDeadlockError),
-				"already exists|tabProcess Period Closing Voucher",
-			):
-				duplicate.insert()
-			frappe.db.rollback()
-			with self.assertRaisesRegex(frappe.ValidationError, "already exists"):
-				duplicate.insert()
-		finally:
-			secondary_connection.rollback()
-			secondary_connection.close()
-			frappe.local.db = primary_connection
-			for name in frappe.get_all(
-				"Process Period Closing Voucher", filters={"parent_pcv": pcv.name}, pluck="name"
-			):
-				frappe.delete_doc("Process Period Closing Voucher", name)
-			pcv.reload().cancel()
-			pcv.delete()
-			frappe.db.set_single_value(
-				"Accounts Settings", "use_legacy_controller_for_pcv", self.legacy_controller
-			)
-			frappe.db.commit()  # nosemgrep
-
 	def test_start_waits_for_running_dates_and_summary(self):
 		make_journal_entry(
 			posting_date=today(), amount=1000, account1="Cash - _TC", account2="Sales - _TC"

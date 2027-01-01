@@ -227,7 +227,6 @@ def sync_transactions(bank, bank_account):
 		if transactions:
 			for transaction in reversed(transactions):
 				# per-transaction savepoint: a failed insert/submit must not discard the Bank
-				# Transactions already synced this run (MariaDB keeps them) nor poison the txn on Postgres
 				frappe.db.savepoint("plaid_sync_txn")
 				try:
 					result += new_bank_transaction(transaction)

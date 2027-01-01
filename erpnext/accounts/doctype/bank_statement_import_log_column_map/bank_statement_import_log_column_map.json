@@ -5,7 +5,6 @@
  "creation": "2026-05-06 11:02:27.133576",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "header_text",
   "index",

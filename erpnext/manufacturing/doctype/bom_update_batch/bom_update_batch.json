@@ -3,7 +3,6 @@
  "autoname": "hash",
  "creation": "2022-05-31 17:34:39.825537",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "level",
   "batch_no",

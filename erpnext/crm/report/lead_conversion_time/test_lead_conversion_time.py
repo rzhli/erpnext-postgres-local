@@ -14,7 +14,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 class TestLeadConversionTime(ERPNextTestSuite):
 	def test_first_contact_ignores_null_communication_date(self):
 		"""first_contact ordered by the nullable communication_date and read row[0][0]. With no
-		IS NOT NULL guard, MariaDB (NULLs-first) returned a NULL-dated Communication -> first_contact
+		IS NOT NULL guard, a NULLs-first sort returned a NULL-dated Communication -> first_contact
 		None -> a wrong duration, while Postgres (NULLs-last) returned the earliest real date. Filtering
 		communication_date IS NOT NULL (and guarding the slice) makes both engines use the earliest
 		real contact date."""

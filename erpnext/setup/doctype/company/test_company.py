@@ -172,7 +172,7 @@ class TestCompany(ERPNextTestSuite):
 			for company in companies:
 				children += frappe.db.sql_list(
 					"""select name from `tabCompany`
-				where ifnull(parent_company, '')=%s""",
+				where coalesce(parent_company, '')=%s""",
 					company or "",
 				)
 

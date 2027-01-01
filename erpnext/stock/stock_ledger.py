@@ -1077,8 +1077,7 @@ class update_entries_after:
 				# the entry was cancelled or deleted after it was queued, so it must not be
 				# reposted. Cancellation queues its own repost, which picks up from there.
 				frappe.logger("stock_ledger").info(
-					f"Skipped {queued_sle.name} while reposting {self.item_code}, "
-					"entry is no longer active"
+					f"Skipped {queued_sle.name} while reposting {self.item_code}, entry is no longer active"
 				)
 				continue
 
@@ -2768,9 +2767,6 @@ def get_sle_against_current_voucher(kwargs):
 	if not kwargs.get("cancelled"):
 		query = query.where(doctype.creation == kwargs.creation)
 
-	if frappe.db.db_type == "mariadb":
-		query = query.force_index("item_code_warehouse_posting_datetime_creation_index")
-
 	return query.run(as_dict=True)
 
 
@@ -3260,7 +3256,6 @@ def update_qty_in_future_sle(args, allow_negative_stock=False):
 			get_item_standard_rate(args.get("item_code"), args.get("company"), args.get("posting_date"))
 		)
 
-		# Set stock_value before qty_after_transaction: MariaDB evaluates SET left-to-right with the
 		# already-updated values, so stock_value must be computed while qty still holds its pre-shift
 		# value. (Postgres uses pre-update values throughout, so the result is the same either way.)
 		query = query.set(sle.stock_value, new_qty * standard_rate)
@@ -3401,9 +3396,6 @@ def get_next_stock_reco(kwargs):
 		.orderby(sle.creation)
 		.limit(1)
 	)
-
-	if frappe.db.db_type == "mariadb":
-		query = query.force_index("item_code_warehouse_posting_datetime_creation_index").for_update()
 
 	next_reco = query.run(as_dict=True)
 	if next_reco and is_batch_reco(next_reco[0]):

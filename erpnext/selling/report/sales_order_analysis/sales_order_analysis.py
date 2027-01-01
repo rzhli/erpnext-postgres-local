@@ -6,7 +6,7 @@ from collections import OrderedDict
 
 import frappe
 from frappe import _, qb
-from frappe.query_builder import Case, CustomFunction
+from frappe.query_builder import Case
 from frappe.query_builder.functions import Coalesce, DateDiffDays, Max, Sum
 from frappe.utils import flt, getdate, nowdate
 from frappe.utils.nestedset import get_descendants_of
@@ -158,17 +158,10 @@ def get_so_elapsed_time(data):
 		dn = qb.DocType("Delivery Note")
 		dni = qb.DocType("Delivery Note Item")
 
-		# TO_SECONDS is MariaDB-only. On postgres, subtracting dates yields days, so multiply
 		# by 86400 for the equivalent second delta. so.transaction_date is neither aggregated nor
 		# in the GROUP BY, but it is selectable under postgres' strict GROUP BY because it is
 		# functionally dependent on the grouped so.name (a doctype's `name` is always the PK).
-		if frappe.db.db_type == "postgres":
-			elapsed_seconds = ((Max(dn.posting_date) - so.transaction_date) * 86400).as_("elapsed_seconds")
-		else:
-			to_seconds = CustomFunction("TO_SECONDS", ["date"])
-			elapsed_seconds = (to_seconds(Max(dn.posting_date)) - to_seconds(so.transaction_date)).as_(
-				"elapsed_seconds"
-			)
+		elapsed_seconds = ((Max(dn.posting_date) - so.transaction_date) * 86400).as_("elapsed_seconds")
 
 		query = (
 			qb.from_(so)

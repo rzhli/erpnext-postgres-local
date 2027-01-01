@@ -3,7 +3,6 @@
  "allow_rename": 1,
  "creation": "2025-06-20 04:55:28.583171",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "section_break_krko",
   "company",

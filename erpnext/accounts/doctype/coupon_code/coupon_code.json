@@ -8,7 +8,6 @@
  "document_type": "Other",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/coupon-code",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "coupon_name",
   "coupon_type",

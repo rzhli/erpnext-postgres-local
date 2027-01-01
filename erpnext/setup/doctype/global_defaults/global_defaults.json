@@ -4,7 +4,6 @@
  "creation": "2013-05-02 17:53:24",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/global-defaults",
- "engine": "InnoDB",
  "field_order": [
   "default_company",
   "country",

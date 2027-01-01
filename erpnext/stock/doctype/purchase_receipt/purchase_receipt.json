@@ -10,7 +10,6 @@
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/purchase-receipt",
  "editable_grid": 1,
  "enable_upload_first_workflow": 1,
- "engine": "InnoDB",
  "field_order": [
   "supplier_section",
   "column_break0",

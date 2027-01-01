@@ -5,7 +5,6 @@
  "description": "Closes a POS shift and totals what was collected.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "period_details_section",
   "period_start_date",

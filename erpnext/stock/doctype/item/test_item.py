@@ -1526,10 +1526,13 @@ class TestItem(ERPNextTestSuite):
 	def test_index_creation(self):
 		"check if index is getting created in db"
 
-		indices = frappe.db.sql("show index from tabItem", as_dict=1)
-		expected_columns = {"item_code", "item_name", "item_group"}
-		for index in indices:
-			expected_columns.discard(index.get("Column_name"))
+		indices = frappe.db.sql(
+			"""SELECT attr.attname FROM pg_index idx
+			JOIN pg_attribute attr ON attr.attrelid = idx.indrelid AND attr.attnum = ANY(idx.indkey)
+			WHERE idx.indrelid = '"tabItem"'::regclass AND idx.indisvalid""",
+			pluck=True,
+		)
+		expected_columns = {"item_code", "item_name", "item_group"}.difference(indices)
 
 		if expected_columns:
 			self.fail(f"Expected db index on these columns: {', '.join(expected_columns)}")

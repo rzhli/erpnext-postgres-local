@@ -4,7 +4,6 @@
  "creation": "2019-06-02 04:41:37.332911",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "item_code",
   "manufacturer",

@@ -4,7 +4,6 @@
  "creation": "2022-04-27 17:40:37.965161",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "opportunity",
   "amount",

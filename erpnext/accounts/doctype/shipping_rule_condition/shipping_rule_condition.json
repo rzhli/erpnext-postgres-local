@@ -4,7 +4,6 @@
  "description": "A condition for a Shipping Rule",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "from_value",
   "to_value",

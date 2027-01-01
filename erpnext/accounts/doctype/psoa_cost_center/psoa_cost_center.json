@@ -3,7 +3,6 @@
  "creation": "2020-08-03 16:56:45.744905",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "cost_center_name"
  ],

@@ -6,7 +6,6 @@
  "description": "A grouping of units, like weight or length.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "category_name"
  ],

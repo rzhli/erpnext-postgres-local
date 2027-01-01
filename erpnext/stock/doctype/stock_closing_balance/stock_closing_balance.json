@@ -5,7 +5,6 @@
  "default_view": "List",
  "doctype": "DocType",
  "document_type": "Other",
- "engine": "InnoDB",
  "field_order": [
   "item_code",
   "warehouse",

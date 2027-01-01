@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "document_type": "Other",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/bom-update-tool",
- "engine": "InnoDB",
  "field_order": [
   "replace_bom_section",
   "current_bom",

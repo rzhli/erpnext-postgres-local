@@ -6,7 +6,6 @@
  "description": "Moves an asset to another location or person.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/asset-movement",
- "engine": "InnoDB",
  "field_order": [
   "company",
   "purpose",

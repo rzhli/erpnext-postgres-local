@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/accounting-period",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "period_name",
   "start_date",

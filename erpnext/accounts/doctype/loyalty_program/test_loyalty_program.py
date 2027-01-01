@@ -296,7 +296,7 @@ def get_points_earned(self):
 			"""
 			select sum(grand_total)
 			from `tabSales Invoice`
-			where docstatus=1 and is_return=1 and ifnull(return_against, '')=%s
+			where docstatus=1 and is_return=1 and coalesce(return_against, '')=%s
 		""",
 			self.name,
 		)

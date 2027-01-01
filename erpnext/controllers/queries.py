@@ -319,8 +319,6 @@ def item_query(
 		candidate_cond = "and `tabItem`.name in %(candidates)s"
 
 	no_end_date = "`tabItem`.end_of_life is null"
-	if frappe.db.db_type == "mariadb":
-		no_end_date += " or `tabItem`.end_of_life = '0000-00-00'"
 
 	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 	return frappe.db.sql(
@@ -489,7 +487,6 @@ def get_project_name(
 		.where(proj.name.isin(permitted))
 	)
 
-	# CASE, not IF(): IF() is MariaDB-only and is emitted verbatim, so it fails on postgres.
 	q = q.orderby(
 		Case().when(Locate(txt, proj.project_name) > 0, Locate(txt, proj.project_name)).else_(99999)
 	)

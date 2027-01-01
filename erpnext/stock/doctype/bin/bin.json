@@ -3,7 +3,6 @@
  "autoname": "hash",
  "creation": "2013-01-10 16:34:25",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "item_and_warehouse_section",
   "item_code",

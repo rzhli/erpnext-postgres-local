@@ -8,7 +8,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/bank-guarantee",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "bg_type",
   "reference_doctype",

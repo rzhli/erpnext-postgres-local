@@ -4,7 +4,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/support-settings",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "sb_00",
   "track_service_level_agreement",

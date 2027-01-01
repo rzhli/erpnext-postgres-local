@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/asset",
- "engine": "InnoDB",
  "field_order": [
   "naming_series",
   "item_code",

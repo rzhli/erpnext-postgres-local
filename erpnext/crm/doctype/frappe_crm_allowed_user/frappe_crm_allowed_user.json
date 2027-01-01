@@ -4,7 +4,6 @@
  "allow_rename": 1,
  "creation": "2026-06-22 00:47:12.265968",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "user"
  ],

@@ -4,7 +4,6 @@
  "creation": "2013-01-10 16:34:06",
  "doctype": "DocType",
  "document_type": "Document",
- "engine": "InnoDB",
  "field_order": [
   "dates_section",
   "posting_date",

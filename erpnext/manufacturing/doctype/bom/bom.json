@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/bill-of-materials",
- "engine": "InnoDB",
  "field_order": [
   "production_item_tab",
   "final_product_section",

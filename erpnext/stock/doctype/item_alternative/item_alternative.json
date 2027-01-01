@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/item-alternative",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "item_code",
   "alternative_item_code",

@@ -1062,9 +1062,7 @@ def make_draft_purchase_order(cost_center, rate):
 
 
 def disable_snapshot_isolation():
-	# MariaDB rejects a stale locking read by itself when this is on
-	if frappe.db.db_type == "mariadb" and frappe.db.sql("show variables like 'innodb_snapshot_isolation'"):
-		frappe.db.sql("set session innodb_snapshot_isolation = 0")
+	pass
 
 
 def undo_commits(*docs):

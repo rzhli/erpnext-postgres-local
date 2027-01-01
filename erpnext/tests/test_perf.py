@@ -18,7 +18,9 @@ class TestPerformance(ERPNextTestSuite):
 			for field in fields:
 				self.assertTrue(
 					frappe.db.sql(
-						f"""SHOW INDEX FROM `tab{doctype}`
-						WHERE Column_name = "{field}" AND Seq_in_index = 1"""
+						"""SELECT 1 FROM pg_index idx
+						JOIN pg_attribute attr ON attr.attrelid = idx.indrelid AND attr.attnum = idx.indkey[0]
+						WHERE idx.indrelid = to_regclass(quote_ident(%s)) AND idx.indisvalid AND attr.attname = %s""",
+						(f"tab{doctype}", field),
 					)
 				)

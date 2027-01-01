@@ -4,7 +4,6 @@
  "creation": "2020-09-25 12:48:51.463265",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "company",
   "uae_vat_accounts"

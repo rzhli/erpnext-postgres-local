@@ -4,7 +4,6 @@
  "creation": "2021-10-21 10:34:58.841689",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "competitor"
  ],

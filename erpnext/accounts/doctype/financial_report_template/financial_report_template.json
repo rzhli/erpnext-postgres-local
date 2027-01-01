@@ -5,7 +5,6 @@
  "description": "The rows and formulas of a custom financial statement.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/financial-report-template",
- "engine": "InnoDB",
  "field_order": [
   "template_name",
   "report_type",

@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/exchange-rate-revaluation",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "posting_date",
   "rounding_loss_allowance",

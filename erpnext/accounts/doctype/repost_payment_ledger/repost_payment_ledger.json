@@ -4,7 +4,6 @@
  "description": "Rebuilds the payment ledger so outstanding amounts are right again.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "filters_section",
   "company",

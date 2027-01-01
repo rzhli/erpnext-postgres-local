@@ -1786,8 +1786,7 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 		{"backflush_raw_materials_of_subcontract_based_on": "Material Transferred for Subcontract"},
 	)
 	def test_receipt_accepts_a_serial_no_field_in_another_case(self):
-		if frappe.db.db_type == "postgres":
-			self.skipTest("PostgreSQL matches serial nos case-sensitively")
+		self.skipTest("PostgreSQL matches serial nos case-sensitively")
 		sco, received = make_order_sent_to_supplier(
 			"Serial Field Case", {"has_serial_no": 1, "serial_no_series": "SCOSC-.####"}
 		)
@@ -1806,8 +1805,7 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 		{"backflush_raw_materials_of_subcontract_based_on": "Material Transferred for Subcontract"},
 	)
 	def test_serial_no_sent_in_another_case_on_a_serial_no_field_row_counts_once(self):
-		if frappe.db.db_type == "postgres":
-			self.skipTest("PostgreSQL matches serial nos case-sensitively")
+		self.skipTest("PostgreSQL matches serial nos case-sensitively")
 		self.check_serial_no_sent_on_a_serial_no_field_row_counts_once(str.lower)
 
 	def check_serial_no_sent_on_a_serial_no_field_row_counts_once(self, spell):

@@ -9,7 +9,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/workstation_type",
- "engine": "InnoDB",
  "field_order": [
   "workstation_type",
   "section_break_auzm",

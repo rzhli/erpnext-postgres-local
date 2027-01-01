@@ -7,7 +7,6 @@
  "description": "An order for a subcontractor to make items from your materials.",
  "doctype": "DocType",
  "document_type": "Document",
- "engine": "InnoDB",
  "field_order": [
   "naming_series",
   "purchase_order",

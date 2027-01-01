@@ -3,7 +3,6 @@
  "creation": "2026-10-24 15:02:51.497413",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "bom_node_id",
   "operation_id",

@@ -3,7 +3,6 @@
  "creation": "2018-09-02 14:45:36.303520",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "mode_of_payment",
   "amount"

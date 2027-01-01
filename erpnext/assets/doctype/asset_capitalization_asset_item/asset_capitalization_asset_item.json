@@ -3,7 +3,6 @@
  "creation": "2021-09-05 15:52:10.124538",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "asset",
   "asset_name",

@@ -18,9 +18,9 @@ permissions:
   packages: read
 
 jobs:
-  mariadb:
+  postgres:
     if: github.event.label.name == 'run CI'
-    uses: ./.github/workflows/server-tests-mariadb.yml
+    uses: ./.github/workflows/server-tests-postgres.yml
     secrets: inherit
 
   patch:

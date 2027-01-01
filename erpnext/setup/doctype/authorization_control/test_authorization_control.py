@@ -38,7 +38,7 @@ class TestAuthorizationControl(ERPNextTestSuite):
 				return_value=["Sales User"],
 			),
 		):
-			for scope, expected in ((1, "system_user ="), (2, "system_role IN"), (0, "ifnull(system_user")):
+			for scope, expected in ((1, "system_user ="), (2, "system_role IN"), (0, "coalesce(system_user")):
 				controller.bifurcate_based_on_type(
 					"Sales Order", 100, 20, "Customerwise Discount", order, scope, "_Test Company"
 				)

@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/production-plan",
- "engine": "InnoDB",
  "field_order": [
   "naming_series",
   "company",

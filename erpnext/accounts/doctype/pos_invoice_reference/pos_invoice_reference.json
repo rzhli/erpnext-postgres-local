@@ -3,7 +3,6 @@
  "creation": "2020-01-28 11:54:47.149392",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "pos_invoice",
   "posting_date",

@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/payment-terms-template",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "template_name",
   "allocate_payment_based_on_payment_terms",

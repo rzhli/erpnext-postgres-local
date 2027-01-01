@@ -4,7 +4,6 @@
  "autoname": "hash",
  "creation": "2026-04-11 20:57:11.214959",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "bank_account",
   "file",

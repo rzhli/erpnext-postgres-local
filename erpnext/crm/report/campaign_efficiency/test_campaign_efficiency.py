@@ -14,7 +14,7 @@ class TestCampaignEfficiency(ERPNextTestSuite):
 		group. Seed two Leads sharing one distinct UTM Campaign, run the report over a window that
 		includes their (now-dated) creation, and assert that campaign's row reports lead_count == 2.
 		The group is unique to this test, so the count is exact rather than a tautology, and both
-		MariaDB and Postgres must return the same row/value."""
+		Check the resulting PostgreSQL row and value."""
 		campaign = "_Test Campaign Eff Campaign"
 		if not frappe.db.exists("UTM Campaign", campaign):
 			frappe.get_doc({"doctype": "UTM Campaign", "__newname": campaign}).insert(ignore_permissions=True)

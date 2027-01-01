@@ -4,7 +4,6 @@
  "creation": "2018-06-18 16:51:49.994750",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "naming_series",
   "user",

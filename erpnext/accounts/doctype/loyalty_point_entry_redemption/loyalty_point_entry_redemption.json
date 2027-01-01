@@ -3,7 +3,6 @@
  "creation": "2018-03-26 01:32:10.108450",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "sales_invoice",
   "redemption_date",

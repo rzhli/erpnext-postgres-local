@@ -4,7 +4,6 @@
  "creation": "2025-09-06 09:39:46.503678",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "reference_code",
   "display_name",

@@ -6,7 +6,6 @@
  "creation": "2020-01-24 15:29:29.933693",
  "description": "A sale made at the point of sale.",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "customer_section",
   "naming_series",

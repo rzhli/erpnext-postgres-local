@@ -9,7 +9,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/customer-group",
- "engine": "InnoDB",
  "field_order": [
   "customer_group_name",
   "parent_customer_group",

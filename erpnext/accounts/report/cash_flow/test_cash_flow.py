@@ -67,7 +67,6 @@ class TestCashFlow(ERPNextTestSuite):
 
 	def test_report_executes(self):
 		# Smoke-guards the raw-SQL -> query-builder port: the report query must compile and run on
-		# both MariaDB and postgres.
 		company = frappe.db.get_value("Company", {}, "name")
 		fy = frappe.db.get_value("Fiscal Year", {}, "name", order_by="year_start_date desc")
 		columns, *_rest = execute(

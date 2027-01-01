@@ -5,7 +5,6 @@
  "creation": "2026-07-13 21:39:49.805859",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "company"
  ],

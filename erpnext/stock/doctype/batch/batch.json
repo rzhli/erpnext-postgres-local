@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/batch",
- "engine": "InnoDB",
  "field_order": [
   "sb_batch",
   "batch_id",

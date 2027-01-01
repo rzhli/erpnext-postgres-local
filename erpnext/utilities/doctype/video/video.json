@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/video",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "title",
   "provider",

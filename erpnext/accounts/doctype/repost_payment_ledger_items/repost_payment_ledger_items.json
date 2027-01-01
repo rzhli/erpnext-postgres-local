@@ -3,7 +3,6 @@
  "creation": "2022-10-20 10:44:18.796489",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "voucher_type",
   "voucher_no"

@@ -4,7 +4,6 @@
  "creation": "2022-01-13 20:07:30.096306",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "cost_center",
   "percentage"

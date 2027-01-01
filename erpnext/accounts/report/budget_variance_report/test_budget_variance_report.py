@@ -48,7 +48,6 @@ class TestBudgetVarianceReport(ERPNextTestSuite):
 
 	def test_report_executes(self):
 		# Smoke-guards the raw-SQL -> query-builder port: the report query must compile and run on
-		# both MariaDB and postgres.
 		columns, *_rest = execute(
 			frappe._dict(
 				{

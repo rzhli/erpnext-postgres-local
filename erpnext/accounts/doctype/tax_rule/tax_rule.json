@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/tax-rule",
- "engine": "InnoDB",
  "field_order": [
   "tax_type",
   "use_for_shopping_cart",

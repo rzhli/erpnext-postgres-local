@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/plant-floor",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "workstations_tab",
   "plant_dashboard",

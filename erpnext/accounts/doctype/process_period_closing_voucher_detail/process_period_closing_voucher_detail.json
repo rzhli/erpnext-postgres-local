@@ -3,7 +3,6 @@
  "allow_rename": 1,
  "creation": "2025-10-01 15:58:17.544153",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "processing_date",
   "report_type",

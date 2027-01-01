@@ -7,7 +7,6 @@
  "description": "The materials a subcontractor uses to make an item for you.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "is_active",
   "section_break_dsjm",

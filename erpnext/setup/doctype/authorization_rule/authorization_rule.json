@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/authorization-rule",
- "engine": "InnoDB",
  "field_order": [
   "transaction",
   "based_on",

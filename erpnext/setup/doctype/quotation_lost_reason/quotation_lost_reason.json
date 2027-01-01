@@ -5,7 +5,6 @@
  "creation": "2013-01-10 16:34:24",
  "doctype": "DocType",
  "document_type": "Setup",
- "engine": "InnoDB",
  "field_order": [
   "order_lost_reason"
  ],

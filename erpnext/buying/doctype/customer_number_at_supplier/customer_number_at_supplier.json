@@ -4,7 +4,6 @@
  "creation": "2025-04-27 12:05:44.989999",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "company",
   "customer_number"

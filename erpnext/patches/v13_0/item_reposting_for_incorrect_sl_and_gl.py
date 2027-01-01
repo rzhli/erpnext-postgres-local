@@ -90,16 +90,9 @@ def execute():
 
 
 def get_creation_time():
-	if frappe.db.db_type == "postgres":
-		if deployed_on := frappe.conf.get("reposting_project_deployed_on"):
-			return frappe.utils.get_datetime(deployed_on)
-		frappe.throw(
-			"PostgreSQL does not store table creation times. Set reposting_project_deployed_on "
-			"to the original Repost Item Valuation deployment timestamp before replaying this patch."
-		)
-
-	return frappe.db.sql(
-		""" SELECT create_time FROM
-		INFORMATION_SCHEMA.TABLES where TABLE_NAME = "tabRepost Item Valuation" """,
-		as_list=1,
-	)[0][0]
+	if deployed_on := frappe.conf.get("reposting_project_deployed_on"):
+		return frappe.utils.get_datetime(deployed_on)
+	frappe.throw(
+		"PostgreSQL does not store table creation times. Set reposting_project_deployed_on "
+		"to the original Repost Item Valuation deployment timestamp before replaying this patch."
+	)

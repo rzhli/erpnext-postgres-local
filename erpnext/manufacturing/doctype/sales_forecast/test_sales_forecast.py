@@ -24,10 +24,10 @@ class TestSalesForecast(UnitTestCase):
 		forecast.append = lambda field, demand: forecast.items.append(demand)
 
 		items = [
-			frappe._dict(name="SF-SS", item_name="ASCII Item", uom="Nos"),
+			frappe._dict(name="SF-ss", item_name="ASCII Item", uom="Nos"),
 			frappe._dict(name="SF-ẞ", item_name="Unicode Item", uom="Kg"),
 		]
-		db = SimpleNamespace(db_type="mariadb", get_value=Mock(side_effect=AssertionError))
+		db = SimpleNamespace(get_value=Mock(side_effect=AssertionError))
 		with patch.object(frappe, "get_all", return_value=items), patch.object(frappe, "db", db):
 			SalesForecast.generate_manual_demand(forecast)
 
@@ -51,7 +51,7 @@ class TestSalesForecast(UnitTestCase):
 			forecast.append = lambda field, demand, forecast=forecast: forecast.items.append(demand)
 
 			items = [frappe._dict(name="SF-DATES", item_name="Dates Item", uom="Nos")]
-			db = SimpleNamespace(db_type="mariadb", get_value=Mock(side_effect=AssertionError))
+			db = SimpleNamespace(get_value=Mock(side_effect=AssertionError))
 			with patch.object(frappe, "get_all", return_value=items), patch.object(frappe, "db", db):
 				SalesForecast.generate_manual_demand(forecast)
 

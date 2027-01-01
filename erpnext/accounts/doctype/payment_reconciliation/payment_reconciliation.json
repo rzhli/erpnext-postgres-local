@@ -4,7 +4,6 @@
  "creation": "2014-07-09 12:04:51.681583",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/payment-reconciliation",
- "engine": "InnoDB",
  "field_order": [
   "company",
   "party_type",

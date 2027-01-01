@@ -9,7 +9,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/supplier-quotation",
  "enable_upload_first_workflow": 1,
- "engine": "InnoDB",
  "field_order": [
   "supplier_section",
   "naming_series",

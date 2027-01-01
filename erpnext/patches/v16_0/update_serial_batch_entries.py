@@ -76,41 +76,13 @@ def get_chunk_end(last_name):
 
 
 def update_chunk(last_name, upper):
-	"""Copy the bundle's values onto one chunk of entries.
-
-	Raw SQL because the query builder cannot express this statement. Every one of
-	COLUMNS exists on both tables, and pypika renders the assignment target without
-	its table (`_set_sql` forces `with_namespace=False`), so a joined UPDATE fails
-	with "Column 'voucher_no' in field list is ambiguous". Aliasing the bundle in a
-	derived table clears the ambiguity but makes MariaDB materialise the whole bundle
-	table for every chunk and drive the join from it, and a correlated subquery per
-	column costs one lookup per column per row instead of one per row.
-
-	The two dialects spell a joined UPDATE differently and Frappe does not translate
-	between them, so each gets its own statement.
-	"""
+	"""Copy the bundle's values onto one chunk of entries."""
 	condition = "AND SABE.name <= %(upper)s" if upper else ""
 
-	frappe.db.multisql(
-		{
-			"mariadb": get_mariadb_query(condition),
-			"postgres": get_postgres_query(condition),
-		},
+	frappe.db.sql(
+		get_postgres_query(condition),
 		{"last_name": last_name, "upper": upper},
 	)
-
-
-def get_mariadb_query(condition):
-	set_clause = ",\n\t\t\t\t".join(f"SABE.{column} = SABB.{column}" for column in COLUMNS)
-
-	return f"""
-		UPDATE `{CHILD_TABLE}` SABE
-		INNER JOIN `{BUNDLE_TABLE}` SABB
-			ON SABE.parent = SABB.name
-		SET
-			{set_clause}
-		WHERE SABE.name > %(last_name)s {condition}
-	"""
 
 
 def get_postgres_query(condition):

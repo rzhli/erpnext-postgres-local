@@ -3,7 +3,6 @@
  "creation": "2016-05-16 11:54:09.286135",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "account",
   "budget_amount"

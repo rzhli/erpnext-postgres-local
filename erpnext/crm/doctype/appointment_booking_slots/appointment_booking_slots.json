@@ -3,7 +3,6 @@
  "creation": "2019-11-19 10:49:49.494927",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "day_of_week",
   "from_time",

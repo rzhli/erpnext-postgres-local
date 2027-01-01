@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/repost-item-valuation",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "based_on",
   "voucher_type",

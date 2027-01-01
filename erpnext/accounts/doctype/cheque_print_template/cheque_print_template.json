@@ -6,7 +6,6 @@
  "description": "Where each detail goes when you print on your bank's cheque.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/cheque-print-template",
- "engine": "InnoDB",
  "field_order": [
   "settings",
   "has_print_format",

@@ -4,7 +4,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/subscription-settings",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "grace_period",
   "cancel_after_grace",

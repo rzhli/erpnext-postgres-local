@@ -7,7 +7,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/asset-capitalization",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "title",
   "naming_series",

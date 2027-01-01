@@ -4,7 +4,6 @@
  "creation": "2016-02-10 05:09:11.983251",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "material_request",
   "col_break1",

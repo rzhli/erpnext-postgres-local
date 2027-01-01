@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/sales_stage",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "stage_name"
  ],

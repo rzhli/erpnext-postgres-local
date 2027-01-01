@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/installation-note",
- "engine": "InnoDB",
  "field_order": [
   "installation_note",
   "column_break0",

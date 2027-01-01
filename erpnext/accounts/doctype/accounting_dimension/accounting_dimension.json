@@ -5,7 +5,6 @@
  "description": "An extra way to tag entries, like branch or region, beyond cost centers.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/accounting-dimensions",
- "engine": "InnoDB",
  "field_order": [
   "document_type",
   "label",

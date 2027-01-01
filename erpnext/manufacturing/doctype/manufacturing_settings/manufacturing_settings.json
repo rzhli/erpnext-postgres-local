@@ -4,7 +4,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/manufacturing-settings",
- "engine": "InnoDB",
  "field_order": [
   "bom_and_work_order_tab",
   "raw_materials_consumption_section",

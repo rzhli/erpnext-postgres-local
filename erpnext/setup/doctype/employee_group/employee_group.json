@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/employee-group",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "employee_group_name",
   "section_break_00",

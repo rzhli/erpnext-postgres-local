@@ -5,7 +5,6 @@
  "description": "Sells several items together as one item.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/product-bundle",
- "engine": "InnoDB",
  "field_order": [
   "basic_section",
   "new_item_code",

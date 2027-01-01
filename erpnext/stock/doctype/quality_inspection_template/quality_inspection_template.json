@@ -7,7 +7,6 @@
  "description": "The parameters to check an item for.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "quality_inspection_template_name",
   "item_quality_inspection_parameter"

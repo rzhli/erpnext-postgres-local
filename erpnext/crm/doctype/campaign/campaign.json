@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/campaign",
- "engine": "InnoDB",
  "field_order": [
   "campaign",
   "campaign_name",

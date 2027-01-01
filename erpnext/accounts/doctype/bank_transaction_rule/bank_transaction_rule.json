@@ -4,7 +4,6 @@
  "autoname": "field:rule_name",
  "creation": "2026-04-11 20:23:16.159855",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "rule_name",
   "transaction_type",

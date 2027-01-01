@@ -24,7 +24,7 @@ def has_trigram_tokenizer() -> bool:
 
 
 def fold_text(text: str) -> str:
-	"""Fold what MariaDB's utf8mb4_unicode_ci treats as equal: accents, kana voicing marks,
+	"""Fold accents, kana voicing marks,
 	character width, small and full-size kana, katakana with hiragana, and digits of any script."""
 	decomposed = (
 		unicodedata.normalize("NFKD", text).translate(KATAKANA_TO_HIRAGANA).translate(SMALL_KANA_TO_FULL_SIZE)
@@ -140,7 +140,7 @@ class ItemSearch(SQLiteSearch):
 	def _process_content(self, content):
 		"""Store values verbatim, except for the folding the search term gets too.
 
-		item_query rechecks every candidate with LIKE against the column in MariaDB, so the
+		item_query rechecks every candidate with LIKE against the database column, so the
 		indexed text has to be what that column holds. The framework's cleaning collapses
 		whitespace and replaces a URL with "[link]", which would lose those rows.
 		"""

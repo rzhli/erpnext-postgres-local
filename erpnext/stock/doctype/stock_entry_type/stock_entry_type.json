@@ -5,7 +5,6 @@
  "description": "A kind of stock entry, like material transfer or manufacture.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "purpose",
   "add_to_transit",

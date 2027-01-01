@@ -4,7 +4,6 @@
  "allow_rename": 1,
  "creation": "2026-04-11 19:48:13.622253",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "bank_account",
   "date",

@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/appointment",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "scheduled_time",
   "column_break_xaox",

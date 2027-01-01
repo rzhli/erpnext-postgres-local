@@ -7,7 +7,6 @@
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/quality-inspection",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "naming_series",
   "company",

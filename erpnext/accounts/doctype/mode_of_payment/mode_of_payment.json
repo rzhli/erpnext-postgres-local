@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/mode-of-payment",
- "engine": "InnoDB",
  "field_order": [
   "mode_of_payment",
   "enabled",

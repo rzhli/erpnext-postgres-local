@@ -8,7 +8,6 @@
  "description": "A place where your assets are kept.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "location_name",
   "parent_location",

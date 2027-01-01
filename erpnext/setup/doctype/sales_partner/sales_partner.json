@@ -9,7 +9,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/sales-partner",
- "engine": "InnoDB",
  "field_order": [
   "partner_name",
   "partner_type",

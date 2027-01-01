@@ -4,7 +4,6 @@
  "creation": "2025-07-30 19:20:35.277688",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "vendor_invoice",
   "amount"

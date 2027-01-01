@@ -6,7 +6,6 @@
  "creation": "2013-01-29 19:25:42",
  "doctype": "DocType",
  "document_type": "Other",
- "engine": "InnoDB",
  "field_order": [
   "item_code",
   "warehouse",

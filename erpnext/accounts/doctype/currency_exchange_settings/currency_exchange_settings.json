@@ -4,7 +4,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/currency-exchange-settings",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "api_details_section",
   "disabled",

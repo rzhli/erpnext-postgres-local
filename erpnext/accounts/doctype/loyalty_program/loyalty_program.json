@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/loyalty-program",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "loyalty_program_name",
   "loyalty_program_type",

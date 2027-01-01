@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/bom-creator",
- "engine": "InnoDB",
  "field_order": [
   "design_tab",
   "design_name",

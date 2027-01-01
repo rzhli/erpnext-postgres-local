@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/item-price",
- "engine": "InnoDB",
  "field_order": [
   "item_code",
   "uom",

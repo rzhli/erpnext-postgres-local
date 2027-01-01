@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/email-campaign",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "campaign_name",
   "email_campaign_for",

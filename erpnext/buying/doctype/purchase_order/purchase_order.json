@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/purchase-order",
- "engine": "InnoDB",
  "field_order": [
   "supplier_section",
   "naming_series",

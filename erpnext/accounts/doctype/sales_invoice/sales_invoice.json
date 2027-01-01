@@ -6,7 +6,6 @@
  "description": "A bill to a customer for what you sold.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/sales-invoice",
- "engine": "InnoDB",
  "field_order": [
   "customer_section",
   "company",

@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/appointment-booking-settings",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "appointment_details_section",
   "appointment_duration",

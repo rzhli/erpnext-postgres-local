@@ -226,6 +226,11 @@ class TestBin(ERPNextTestSuite):
 		self.assertEqual(bin.stock_value, 0)
 
 	def test_index_exists(self):
-		indexes = frappe.db.sql("show index from tabBin where Non_unique = 0", as_dict=1)
-		if not any(index.get("Key_name") == "unique_item_warehouse" for index in indexes):
-			self.fail("Expected unique index on item-warehouse")
+		self.assertTrue(
+			frappe.db.sql(
+				"""SELECT 1 FROM pg_index idx JOIN pg_class rel ON rel.oid = idx.indexrelid
+				WHERE idx.indrelid = '"tabBin"'::regclass AND idx.indisunique AND idx.indisvalid
+				AND rel.relname = 'unique_item_warehouse'"""
+			),
+			"Expected unique index on item-warehouse",
+		)

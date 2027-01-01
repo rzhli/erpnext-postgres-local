@@ -4,7 +4,6 @@
  "creation": "2013-01-10 16:34:05",
  "doctype": "DocType",
  "document_type": "Document",
- "engine": "InnoDB",
  "field_order": [
   "account",
   "account_currency",

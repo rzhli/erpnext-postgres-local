@@ -3,7 +3,6 @@
  "autoname": "naming_series:",
  "creation": "2026-07-16 00:00:00",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "details_section",
   "naming_series",

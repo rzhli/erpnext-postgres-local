@@ -5,7 +5,6 @@
  "creation": "2023-11-27 18:16:03.980086",
  "description": "How much faster an asset depreciates on a given shift.",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "shift_name",
   "shift_factor",

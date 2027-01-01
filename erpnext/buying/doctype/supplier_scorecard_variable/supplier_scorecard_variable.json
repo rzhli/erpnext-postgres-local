@@ -5,7 +5,6 @@
  "description": "A value a scorecard criterion is calculated from.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "variable_label",
   "is_custom",

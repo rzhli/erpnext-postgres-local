@@ -4,7 +4,6 @@
  "description": "How items, warehouses and stock transactions work.",
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/stock-settings",
- "engine": "InnoDB",
  "field_order": [
   "defaults_tab",
   "item_defaults_section",

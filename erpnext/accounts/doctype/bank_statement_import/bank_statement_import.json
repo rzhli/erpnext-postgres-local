@@ -5,7 +5,6 @@
  "description": "Bring in a bank statement to match its lines against your books.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "company",
   "bank_account",

@@ -74,25 +74,6 @@ class TestSerialandBatchBundle(ERPNextTestSuite):
 				[(row.qty, row.warehouse) for row in rejected], [(2, receipt.items[0].rejected_warehouse)]
 			)
 
-	def test_voucher_no_and_voucher_type_are_indexed(self):
-		if frappe.db.db_type != "mariadb":
-			self.skipTest("MariaDB index names")
-
-		self.assertTrue(frappe.db.has_index("tabSerial and Batch Bundle", "voucher_no_voucher_type_index"))
-		self.assertFalse(
-			frappe.db.get_column_index("tabSerial and Batch Bundle", "voucher_type", unique=False)
-		)
-
-	def test_serial_no_is_indexed_with_posting_datetime(self):
-		if frappe.db.db_type != "mariadb":
-			self.skipTest("MariaDB index names")
-
-		self.assertTrue(frappe.db.has_index("tabSerial and Batch Entry", "serial_no_posting_datetime_index"))
-		self.assertFalse(frappe.db.get_column_index("tabSerial and Batch Entry", "serial_no", unique=False))
-		self.assertFalse(
-			frappe.db.has_index("tabSerial and Batch Entry", "warehouse_serial_no_posting_datetime_index")
-		)
-
 	def test_serial_availability_at_posting_cutoff(self):
 		from erpnext.stock.doctype.stock_reconciliation.stock_reconciliation import get_stock_balance_for
 
@@ -643,17 +624,7 @@ class TestSerialandBatchBundle(ERPNextTestSuite):
 		sle = frappe._dict(
 			{"item_code": item_code, "warehouse": "_Test Warehouse - _TC", "serial_nos": serial_no_ids}
 		)
-		with patch.object(frappe.db, "sql", wraps=frappe.db.sql) as queries:
-			self.assertEqual(SerialNoValuation(sle=sle).stock_value_change, 200)
-
-		if frappe.db.db_type == "mariadb":
-			query, values = next(
-				call.args[:2]
-				for call in queries.call_args_list
-				if "`incoming_rate` FROM `tabSerial and Batch Entry`" in str(call.args[0])
-			)
-			plan = frappe.db.sql(f"EXPLAIN {query}", values, as_dict=True)[0]
-			self.assertNotIn("warehouse_serial_no_posting_datetime_index", plan.possible_keys or "")
+		self.assertEqual(SerialNoValuation(sle=sle).stock_value_change, 200)
 
 	def make_serials_received_again_in_other_warehouse(self):
 		item_code = make_item(
@@ -3053,7 +3024,6 @@ class TestSerialandBatchBundle(ERPNextTestSuite):
 
 		# Sum(qty) is selected with bare batch_no/warehouse; without a GROUP BY this
 		# raises a GroupingError on Postgres (and collapses to one arbitrary row on
-		# MariaDB). It must run and return a per-(batch, warehouse) mapping on both.
 		result = get_picked_batches(frappe._dict())
 		self.assertIsInstance(result, dict)
 

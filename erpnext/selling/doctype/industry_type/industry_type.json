@@ -6,7 +6,6 @@
  "creation": "2012-03-27 14:36:09",
  "doctype": "DocType",
  "document_type": "Setup",
- "engine": "InnoDB",
  "field_order": [
   "industry"
  ],

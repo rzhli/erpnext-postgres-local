@@ -5,7 +5,6 @@
  "default_view": "List",
  "description": "The result of creating or submitting many documents at once.",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "date",
   "column_break_bsan",

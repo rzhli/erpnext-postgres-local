@@ -3,7 +3,6 @@
  "allow_rename": 1,
  "creation": "2024-03-27 09:38:07.427997",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "enable_health_monitor",
   "monitor_section",

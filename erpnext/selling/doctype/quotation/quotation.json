@@ -9,7 +9,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/quotation",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "customer_section",
   "naming_series",

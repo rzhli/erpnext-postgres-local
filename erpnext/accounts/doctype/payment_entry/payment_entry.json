@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/payment-entry",
  "enable_upload_first_workflow": 1,
- "engine": "InnoDB",
  "field_order": [
   "type_of_payment",
   "naming_series",

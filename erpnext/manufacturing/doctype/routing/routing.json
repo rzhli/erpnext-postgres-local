@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/routing",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "routing_name",
   "disabled",

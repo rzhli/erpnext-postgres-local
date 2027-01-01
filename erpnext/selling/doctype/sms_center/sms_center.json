@@ -3,7 +3,6 @@
  "allow_copy": 1,
  "creation": "2013-01-10 16:34:22",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "send_to",
   "customer",

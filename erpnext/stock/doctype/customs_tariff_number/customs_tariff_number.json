@@ -6,7 +6,6 @@
  "description": "The tariff code an item is declared under at customs.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "tariff_number",
   "description"

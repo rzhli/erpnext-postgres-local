@@ -1064,8 +1064,6 @@ class BatchNoValuation(DeprecatedBatchNoValuation):
 			.orderby(child.posting_datetime, order=Order.desc)
 			.orderby(Coalesce(sle.creation, child.creation), order=Order.desc)
 		)
-		if frappe.db.db_type != "postgres":
-			query = query.for_update()
 
 		last_rates = {}
 		for entry in query.run(as_dict=True):

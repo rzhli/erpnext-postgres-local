@@ -1,6 +1,10 @@
 name: Server (Postgres)
 
 on:
+  workflow_call:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [frappe-framework-change]
   pull_request:
     paths-ignore:
       - '**.js'
@@ -9,7 +13,7 @@ on:
       - 'crowdin.yml'
       - '.coderabbit.yml'
       - '.mergify.yml'
-    types: [opened, labelled, synchronize, reopened]
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: server-postgres-develop-${{ github.event_name }}-${{ github.event.number || github.event_name == 'workflow_dispatch' && github.run_id || '' }}
@@ -20,7 +24,12 @@ permissions:
 
 jobs:
   test:
-    if: ${{ contains(github.event.pull_request.labels.*.name, 'postgres') }}
+    if: >-
+      (github.event_name != 'pull_request'
+      || contains(github.event.pull_request.labels.*.name, 'run CI')
+      || contains(github.event.pull_request.labels.*.name, 'postgres')
+      || (github.event.pull_request.user.login == 'mergify[bot]' && startsWith(github.head_ref, 'mergify/merge-queue/'))
+      || (startsWith(github.base_ref, 'version-') && !endsWith(github.base_ref, '-hotfix')))
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -33,7 +42,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:13.3
+        image: postgres:18
         env:
           POSTGRES_PASSWORD: travis
         options: >-
@@ -111,8 +120,6 @@ jobs:
           TYPE: server
 
       - name: Run Tests
-        run: cd ~/frappe-bench/ && bench --site test_site run-parallel-tests --app erpnext --use-orchestrator
+        run: cd ~/frappe-bench/ && bench --site test_site run-tests --app erpnext --workers 2
         env:
           TYPE: server
-          CI_BUILD_ID: ${{ github.run_id }}
-          ORCHESTRATOR_URL: http://test-orchestrator.frappe.io

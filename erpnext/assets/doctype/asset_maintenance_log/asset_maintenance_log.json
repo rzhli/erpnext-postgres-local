@@ -7,7 +7,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/asset-maintenance-log",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "asset_maintenance",
   "naming_series",

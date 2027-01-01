@@ -4,7 +4,6 @@
  "creation": "2022-05-09 19:35:03.334361",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "icon": "book-open",
  "field_order": [
   "posting_date",

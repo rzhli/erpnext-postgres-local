@@ -2,7 +2,6 @@
  "actions": [],
  "creation": "2012-12-03 10:25:59",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "select_doctype",
   "file_to_rename",

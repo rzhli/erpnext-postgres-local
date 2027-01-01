@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/chart-of-accounts",
- "engine": "InnoDB",
  "field_order": [
   "properties",
   "column_break0",

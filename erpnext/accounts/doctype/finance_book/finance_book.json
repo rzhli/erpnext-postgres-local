@@ -8,7 +8,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/finance-book",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "finance_book_name"
  ],

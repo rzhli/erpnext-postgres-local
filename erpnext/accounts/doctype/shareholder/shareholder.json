@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/shareholder",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "title",
   "column_break_2",

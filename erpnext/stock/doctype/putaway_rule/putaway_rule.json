@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/putaway-rule",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "disable",
   "item_code",

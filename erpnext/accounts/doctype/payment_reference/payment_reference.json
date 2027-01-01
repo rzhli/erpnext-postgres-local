@@ -4,7 +4,6 @@
  "creation": "2025-12-02 17:50:08.648006",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "payment_term",
   "column_break_lnjp",

@@ -5,7 +5,6 @@
  "description": "The VAT accounts to report in the South Africa VAT audit report.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "company",
   "vat_accounts"

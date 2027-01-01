@@ -3,7 +3,6 @@
  "creation": "2017-08-29 16:38:31.173830",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "section_break_3",
   "do_not_update_variants",

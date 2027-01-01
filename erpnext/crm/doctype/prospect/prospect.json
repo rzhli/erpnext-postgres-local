@@ -7,7 +7,6 @@
  "description": "A company you are trying to win as a customer, with its leads.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "overview_tab",
   "company_name",

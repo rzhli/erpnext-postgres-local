@@ -2270,11 +2270,11 @@ class SerialandBatchBundle(Document):
 		child = frappe.qb.DocType("Serial and Batch Entry")
 		sle = frappe.qb.DocType("Stock Ledger Entry")
 		queries = [
-			self.get_sabb_batch_query(for_update=frappe.db.db_type == "mariadb")
+			self.get_sabb_batch_query(for_update=False)
 			.select(child.batch_no, Sum(child.qty).as_("qty"))
 			.where(child.posting_datetime < posting_datetime)
 			.groupby(child.batch_no),
-			self.get_stock_ledger_batch_query(for_update=frappe.db.db_type == "mariadb")
+			self.get_stock_ledger_batch_query(for_update=False)
 			.select(sle.batch_no, Sum(sle.actual_qty).as_("qty"))
 			.where(sle.posting_datetime < posting_datetime)
 			.groupby(sle.batch_no),

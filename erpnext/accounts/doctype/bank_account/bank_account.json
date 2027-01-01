@@ -7,7 +7,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/bank-account",
- "engine": "InnoDB",
  "field_order": [
   "account_name",
   "account",

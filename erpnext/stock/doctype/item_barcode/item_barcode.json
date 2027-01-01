@@ -3,7 +3,6 @@
  "autoname": "hash",
  "creation": "2022-02-11 11:26:22.155183",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "barcode",
   "barcode_type",

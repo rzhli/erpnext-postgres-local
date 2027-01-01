@@ -9,7 +9,6 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/journal-entry",
  "enable_upload_first_workflow": 1,
- "engine": "InnoDB",
  "field_order": [
   "entry_type_and_date",
   "company",

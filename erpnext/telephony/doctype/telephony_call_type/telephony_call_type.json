@@ -6,7 +6,6 @@
  "description": "A grouping of calls, like sales or support.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "call_type",
   "amended_from"

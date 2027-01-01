@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "document_type": "Other",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/selling-settings",
- "engine": "InnoDB",
  "field_order": [
   "customer_defaults_tab",
   "customer_defaults_section",

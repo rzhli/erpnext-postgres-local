@@ -2,7 +2,6 @@
  "actions": [],
  "creation": "2025-07-17 12:24:05.609186",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "item_row",
   "tax_row",

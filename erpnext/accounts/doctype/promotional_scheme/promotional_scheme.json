@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/promotional-scheme",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "section_break_1",
   "apply_on",

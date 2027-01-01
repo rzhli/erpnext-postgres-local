@@ -9,7 +9,6 @@
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/purchase-invoice",
  "email_append_to": 1,
  "enable_upload_first_workflow": 1,
- "engine": "InnoDB",
  "field_order": [
   "naming_series",
   "supplier",

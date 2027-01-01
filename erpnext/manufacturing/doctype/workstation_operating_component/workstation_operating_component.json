@@ -4,7 +4,6 @@
  "autoname": "field:component_name",
  "creation": "2025-08-17 16:49:30.711201",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "component_name",
   "section_break_ewdg",

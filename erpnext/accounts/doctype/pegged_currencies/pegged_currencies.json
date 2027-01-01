@@ -3,7 +3,6 @@
  "allow_rename": 1,
  "creation": "2025-05-30 11:47:03.670913",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "pegged_currencies_item_section",
   "pegged_currency_item"

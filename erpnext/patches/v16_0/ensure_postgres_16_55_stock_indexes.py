@@ -37,8 +37,6 @@ def indexed_columns(doctype):
 
 
 def execute():
-	if frappe.db.db_type != "postgres":
-		return
 
 	for doctype, fields, index_name in INDEXES:
 		# PostgreSQL index names belong to the schema, not the table. A generic field

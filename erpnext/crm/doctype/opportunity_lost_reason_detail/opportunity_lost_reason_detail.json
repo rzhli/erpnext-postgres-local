@@ -3,7 +3,6 @@
  "creation": "2020-07-16 16:11:39.830389",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "lost_reason"
  ],

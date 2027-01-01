@@ -3,7 +3,6 @@
  "creation": "2018-02-21 16:42:13.882879",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "timesheet_sb",
   "ignore_user_time_overlap",

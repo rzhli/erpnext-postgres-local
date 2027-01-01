@@ -4,7 +4,6 @@
  "creation": "2013-01-10 16:34:05",
  "description": "Spreads a yearly budget or target across months for seasonal businesses.",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "distribution_id",
   "fiscal_year",

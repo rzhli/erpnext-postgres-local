@@ -4,7 +4,6 @@
  "doctype": "DocType",
  "document_type": "Setup",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "attribute_value",
   "abbr"

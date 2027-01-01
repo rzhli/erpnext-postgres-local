@@ -5,7 +5,6 @@
  "description": "Your calling preferences, like when you take calls.",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "user",
   "call_receiving_device",

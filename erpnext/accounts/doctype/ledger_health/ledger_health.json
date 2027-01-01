@@ -3,7 +3,6 @@
  "autoname": "autoincrement",
  "creation": "2024-03-26 17:01:47.443986",
  "doctype": "DocType",
- "engine": "InnoDB",
  "field_order": [
   "voucher_type",
   "voucher_no",

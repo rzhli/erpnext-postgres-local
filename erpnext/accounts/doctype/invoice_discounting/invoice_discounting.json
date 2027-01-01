@@ -8,7 +8,6 @@
  "doctype": "DocType",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/invoice_discounting",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "posting_date",
   "loan_start_date",

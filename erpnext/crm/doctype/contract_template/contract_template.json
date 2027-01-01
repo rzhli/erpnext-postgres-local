@@ -5,7 +5,6 @@
  "creation": "2018-04-16 06:44:48.791312",
  "doctype": "DocType",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "title",
   "contract_terms",

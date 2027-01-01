@@ -9,7 +9,6 @@
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/item",
  "editable_grid": 1,
- "engine": "InnoDB",
  "field_order": [
   "details",
   "naming_series",
